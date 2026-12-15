@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="410" viewBox="0 0 720 410">
+  <title>Офис Тракпропуск на Быковской улице, 11 в Подольске. Схема</title>
+  <rect width="720" height="410" fill="#e8eef2"/>
+  <g transform="rotate(8 360 205)">
+    <path d="M25 -21H313V160H76V109H25Z M462 -40H501V145H462Z M121 273H218V334H121Z M-40 87H6V425H-40Z M485 284H690V377H515Z M603 -40H733V108H603Z" fill="#d2e8de"/>
+    <g fill="#d2dde4" stroke="#c5d2dd" stroke-width="1">
+      <path d="M-50 67H-7V172H-50ZM39 22H90V94H39ZM43 155H107V184H43ZM73 128H159V162H146V142H73Z"/>
+      <path d="M200 37H263V60H279V73H263V99H197V81H172V67H197ZM196 122H218V134H196Z"/>
+      <path d="M327 46H352V70H375V55H402V134H373V121H338V156H322V86H327ZM333 160H400V207H333Z" fill="#a2c2d0" stroke="#8eb2c2"/>
+      <path d="M426 47H451V198H426ZM466 175H480V199H466ZM525 -20H552V153H525ZM524 170H569V208H524ZM595 101H621V137H595Z"/>
+      <path d="M579 11H638V54H616V70H579ZM656 70H740V93H680V118H657ZM700 130H753V165H725V181H688V145H700Z"/>
+      <path d="M17 271H94V332H72V293H17ZM104 273H118V312H104ZM169 283H183V372H169ZM201 299H246V286H277V313H201Z"/>
+      <path d="M301 273H338V311H328V347H303ZM358 283H430V299H358ZM469 292H497V353H469ZM510 259H629V277H510Z"/>
+      <path d="M531 304H640V337H626V320H531ZM664 267H689V350H664ZM302 387H430V402H302ZM468 385H584V401H468ZM640 397H714V417H640Z"/>
+    </g>
+    <g fill="none" stroke="white" stroke-linejoin="round">
+      <path d="M-50 225H187L194 228H782M10 -15V467" stroke-width="21"/>
+      <path d="M-60 365H747M498 -60V228M286 256H708M287 -5V226M411 0V209H320M69 356V424M140 230V365M504 227V420" stroke-width="9"/>
+      <path d="M128 231V171H293M110 -5V137M193 175V239M313 0V210M306 18H453V161H420M57 236H767M0 204H137M160 258H315V241M240 255V286M350 254V366M447 277V354M593 256V297H536M581 120V165H773M643 281V401" stroke-width="5"/>
+      <path d="M-48 225H184L195 228H775M10 -15V467" stroke="#f8dca0" stroke-width="12"/>
+    </g>
+    <g fill="#65798c" text-anchor="middle" font-family="Arial, sans-serif">
+      <g font-size="12">
+        <text x="192" y="115">Школа № 21</text>
+        <text x="240" y="326">Жемчужина</text>
+        <text x="240" y="341">Подольска</text>
+        <text x="391" y="321">Музыкальная</text>
+        <text x="391" y="336">школа № 2</text>
+        <text x="73" y="175">Магнит</text>
+        <text x="521" y="372">Сыровский пр-д</text>
+        <text x="390" y="187">11</text>
+        <text x="537" y="116">15</text>
+        <text x="608" y="50">16</text>
+        <text x="88" y="122">7</text>
+      </g>
+      <g font-size="14" font-weight="600" fill="#435b6d" paint-order="stroke" stroke="#fff9e8" stroke-width="3">
+        <text x="278" y="233">Быковская ул.</text>
+        <text x="573" y="233">Быковская ул.</text>
+        <text transform="translate(15 125) rotate(-90)">просп. Юных Ленинцев</text>
+      </g>
+    </g>
+  </g>
+  <circle cx="360" cy="205" r="44" fill="#009b97" opacity=".14"/>
+  <circle cx="360" cy="205" r="28" fill="#009b97" opacity=".24"/>
+  <circle cx="360" cy="205" r="11" fill="#01a6a0" stroke="white" stroke-width="4"/>
+  <path d="M277 107a14 14 0 0 1 14-14h138a14 14 0 0 1 14 14v45a14 14 0 0 1-14 14h-58l-11 13-11-13h-58a14 14 0 0 1-14-14Z" fill="#0b2338"/>
+  <text x="360" y="123" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#38e5db">Тракпропуск</text>
+  <text x="360" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#fff">Быковская ул., 11</text>
+</svg>
