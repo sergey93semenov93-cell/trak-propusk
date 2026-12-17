@@ -9,21 +9,33 @@
   const menuButton = one('.menu-toggle');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const hero = one('#top');
+  const scene = one('.hero-scene');
   const planner = one('#route');
   const shift = one('.shift-line');
-  let tripTime = null;
+  const timeControl = one('.time-control');
+  const timeButtons = all('[data-light-choice]');
   const periods = {
-    day: { label: 'Дневной рейс', range: '07:00 — 23:00 мск', message: 'Еду днём.' },
-    night: { label: 'Ночной рейс', range: '23:00 — 07:00 мск', message: 'Еду ночью.' }
+    day: { range: '07:00 — 23:00 мск', message: 'День' },
+    night: { range: '23:00 — 07:00 мск', message: 'Ночь' },
+    all: { range: 'Подходит дневной пропуск', message: 'Круглосуточно' }
   };
-  // The cover starts at dusk. Only an explicit choice adds a time to an enquiry.
+  let tripTime = hero.dataset.light;
+  function setTime(value) {
+    tripTime = value;
+    const lighting = value === 'night' ? 'night' : 'day';
+    hero.dataset.light = request.dataset.light = lighting;
+    timeControl.dataset.light = value;
+    for (const button of timeButtons) {
+      const active = timeControl.contains(button) ? value : lighting;
+      button.setAttribute('aria-pressed',String(button.dataset.lightChoice === active));
+    }
+    one('.shift-range').textContent = value === 'all' ? 'Круглосуточно' : periods[value].range;
+    one('#request-hours').textContent = periods[value].range;
+    refreshPrices(lighting);
+    if (request.open) updateMessage();
+  }
   shift.hidden = false;
-  all('[data-light-choice]').forEach(button => button.addEventListener('click', () => {
-    tripTime = button.dataset.lightChoice;
-    hero.dataset.light = tripTime;
-    all('[data-light-choice]').forEach(el => el.setAttribute('aria-pressed',String(el === button)));
-    one('.shift-range').textContent = periods[tripTime].range;
-  }));
+  timeButtons.forEach(button => button.addEventListener('click', () => setTime(button.dataset.lightChoice)));
   const zones = {
     mkad: {
       name: 'МКАД',
@@ -40,17 +52,44 @@
   };
   // Shareable links such as ?zone=ttk#route may open one of the three routes.
   const entryZone = new URLSearchParams(location.search).get('zone')?.toLowerCase();
-  let enquiryZone = Object.hasOwn(zones, entryZone) ? entryZone : 'help';
-  let routeZone = enquiryZone === 'help' ? 'mkad' : enquiryZone;
+  let routeZone = Object.hasOwn(zones, entryZone) ? entryZone : 'mkad';
 
+  let heroFrame = 0;
+  let lastTime = 0;
+  let travel = 0;
+  let destination = 0;
+  function moveTruck(now) {
+    const dt = lastTime ? Math.min(60, now - lastTime) : 16;
+    lastTime = now;
+    travel += (destination - travel) * (1 - Math.exp(-dt / 85));
+    if (Math.abs(travel - destination) < .0004 || reduceMotion.matches) travel = destination;
+    scene.style.setProperty('--road-progress', travel.toFixed(5));
+    heroFrame = travel !== destination ? requestAnimationFrame(moveTruck) : 0;
+    if (!heroFrame) lastTime = 0;
+  }
   function updateHeader() {
     header.classList.toggle('scrolled', window.scrollY > 26);
     const progress = window.scrollY / Math.max(1, html.scrollHeight - window.innerHeight);
     header.style.setProperty('--read', Math.min(1, Math.max(0, progress)).toFixed(4));
+    const height = hero.offsetHeight;
+    const passed = window.scrollY >= height;
+    hero.classList.toggle('passed', passed);
+    const progressOnRoad = Math.min(1, Math.max(0, window.scrollY / (height * .61)));
+    destination = reduceMotion.matches ? 0 : progressOnRoad * (.65 + .35 * progressOnRoad);
+    if (travel !== destination && (passed || reduceMotion.matches)) {
+      travel = destination;
+      scene.style.setProperty('--road-progress', String(travel));
+    }
+    if (!heroFrame && travel !== destination) moveTruck(performance.now());
   }
   updateHeader();
-  window.addEventListener('scroll', updateHeader, { passive: true });
-  window.addEventListener('resize', updateHeader, { passive: true });
+  let scheduled = 0;
+  const scheduleHeader = () => {
+    if (!scheduled) scheduled = requestAnimationFrame(() => { scheduled = 0; updateHeader(); });
+  };
+  window.addEventListener('scroll', scheduleHeader, { passive: true });
+  window.addEventListener('resize', scheduleHeader, { passive: true });
+  reduceMotion.addEventListener('change', scheduleHeader);
 
   // Reveal sections once. The entire page remains readable without animation support.
   if ('IntersectionObserver' in window && !reduceMotion.matches) {
@@ -63,15 +102,22 @@
     });
     all('.risk, .planner, .work-photo, .timeline li, .faq-intro, .office').forEach(el => enter.observe(el));
 
-    // Trigger the optical effect once the lens is visible, including on narrow screens.
+    // Drop the pin back onto the route each time it returns to view.
+    const tracking = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) entry.target.classList.remove('tracking');
+      else if (entry.intersectionRatio >= .25) entry.target.classList.add('tracking');
+    }, { threshold: [0, .25] });
+    tracking.observe(one('.rnis-art'));
+
+    // Keep the focus frame on screen and pause the glowing lens when off screen.
     const camera = one('.camera-shot');
     const lens = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= .45) camera.classList.add('exposed');
-      if (!entry.isIntersecting) camera.classList.remove('exposed');
-    }, { threshold: [0, .45], rootMargin: '-64px 0px 0px' });
-    lens.observe(camera);
+      one('.risk').classList.toggle('exposed', entry.isIntersecting);
+    }, { rootMargin: '64px 0px' });
+    lens.observe(one('.risk'));
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const card = one('.risk');
+      const gloss = one('.risk-gloss', card);
       let pointerFrame = 0;
       card.addEventListener('pointermove', ({clientX,clientY}) => {
         cancelAnimationFrame(pointerFrame);
@@ -79,6 +125,8 @@
           const box = card.getBoundingClientRect();
           const x = (clientX - box.left) / box.width - .5;
           const y = (clientY - box.top) / box.height - .5;
+          gloss.style.setProperty('--spot-x', (clientX - box.left).toFixed(1) + 'px');
+          gloss.style.setProperty('--spot-y', (clientY - box.top).toFixed(1) + 'px');
           camera.style.setProperty('--glint-x', (x * 235).toFixed(1) + '%');
           camera.style.setProperty('--glint-y', (y * 280).toFixed(1) + '%');
         });
@@ -128,7 +176,7 @@
   // Native dialogs manage focus, the Escape key and the inert background.
   const zoneDialog = one('#zone-dialog');
   const request = one('#request-dialog');
-  const preview = one('#check-dialog');
+  const checkDialog = one('#check-dialog');
   function openDialog(dialog) {
     if (!menu.hidden) showMenu(false);
     html.classList.add('dialog-open');
@@ -277,7 +325,7 @@
     routeZone = key;
     if (userChoice) {
       entered = true;
-      enquiryZone = key;
+      one('input[name=zone][value="' + key + '"]', request).checked = true;
     }
     drive(key, userChoice);
     planner.dataset.place = key;
@@ -296,83 +344,268 @@
   const copy = one('#copy');
   const copyStatus = one('#copy-status');
   const whatsapp = one('#wa-request');
-  const tripTag = one('.trip-tag');
+  const trucks = one('#truck-count');
+  const days = one('#day-count');
   const baseURL = whatsapp.href;
+  const username = one('meta[name="business-telegram"]').content.trim().replace(/^@/,'');
+  const telegram = /^[a-z][a-z0-9_]{3,30}[a-z0-9]$/i.test(username) ? 'https://t.me/' + username : '';
+  if (telegram) {
+    for (const link of all('[data-telegram]')) {
+      link.href = telegram;
+      link.hidden = false;
+    }
+  }
+  const priceBody = one('#rate-rows');
+  const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₽';
+  const clientLabels = { person: 'Физлицо', ip: 'ИП', company: 'Юрлицо' };
+  const quantity = field => Math.min(Number(field.max), Math.max(1, Math.trunc(field.valueAsNumber) || 1));
+  const checked = name => one('input[name="' + name + '"]:checked', request).value;
+  const pick = (name, value) => { one('input[name="' + name + '"][value="' + value + '"]', request).checked = true; };
+  const durationText = n => n === 1 ? '1 день' : n < 5 ? n + ' дня' : n + ' дней';
   let copiedTimeout;
   function resetCopy() {
     clearTimeout(copiedTimeout);
     one('use', copy).setAttribute('href', '#copy-icon');
-    copyStatus.textContent = '';
+    copyStatus.textContent = 'Копировать';
   }
   function updateMessage() {
-    const zone = one('input[name=zone]:checked', request).value;
-    const term = one('input[name=term]:checked', request).value;
-    const type = { short: 'разовый пропуск', year: 'годовой пропуск', help: 'пропуск' }[term];
-    const location = zones[zone] ? 'в зону ' + zones[zone].name : 'в Москву';
-    const question = {
-      both: 'Помогите подобрать зону и срок. Сколько стоят ваши услуги?',
-      zone: 'Помогите выбрать зону и рассчитать стоимость.',
-      term: 'Сколько стоит оформление на один рейс и на год?',
-      price: 'Сколько стоят ваши услуги и какие документы нужны?'
-    };
-    const topic = zone === 'help' ? (term === 'help' ? 'both' : 'zone') : (term === 'help' ? 'term' : 'price');
-    tripTag.hidden = !tripTime;
-    if (tripTime) {
-      one('span', tripTag).textContent = periods[tripTime].label;
-      tripTag.setAttribute('aria-label', 'Убрать время поездки — ' + periods[tripTime].label);
+    const zone = checked('zone');
+    const term = checked('term');
+    const count = quantity(trucks);
+    const duration = quantity(days);
+    const client = clientLabels[checked('client')];
+    one('#day-quantity').hidden = term === 'year';
+    for (const field of [trucks, days]) {
+      one('[data-delta="-1"]',field.parentNode).disabled = quantity(field) <= 1;
+      one('[data-delta="1"]',field.parentNode).disabled = quantity(field) >= Number(field.max);
     }
-    const when = tripTime ? periods[tripTime].message + ' ' : '';
-    const text = 'Здравствуйте! Нужен ' + type + ' для грузовика ' + location + '. ' + when + question[topic];
+    const result = permitPrices.quote({zone, period: tripTime, term, days: duration, count});
+    const termName = term === 'year' ? 'до года' : durationText(duration);
+    const terms = [zones[zone].name, termName, periods[tripTime].message].join(' · ');
+    one('#quote-caption').textContent = terms;
+    const total = one('#quote-total');
+    if (total.textContent !== money(result.total)) {
+      total.textContent = money(result.total);
+      total.classList.toggle('large-total',result.total >= 10000000);
+      if (request.open && !reduceMotion.matches && total.animate) {
+        total.animate([{ transform:'translateY(4px)', opacity:.72 }, {transform:'none',opacity:1}], {duration:230, easing:'ease-out'});
+      }
+    }
+    one('#quote-math').textContent = money(result.unit) + ' за машину × ' + count;
+    const text = 'Здравствуйте! Подскажите стоимость оформления и список документов. ' +
+      'Зона — ' + zones[zone].name + '. Срок — ' + termName + '. ' + periods[tripTime].message +
+      '. Машин — ' + count + '. ' + client + '.';
     message.textContent = text;
     whatsapp.href = baseURL + '?text=' + encodeURIComponent(text);
+    if (telegram) one('#tg-request').href = telegram + '?text=' + encodeURIComponent(text);
     resetCopy();
   }
-  request.addEventListener('change', updateMessage);
-  tripTag.addEventListener('click', () => {
-    tripTime = null;
+  for (const field of [trucks,days]) {
+    const commit = () => { field.value = quantity(field); updateMessage(); };
+    field.addEventListener('input', () => {
+      if (field.value && !field.validity.valid) field.value = quantity(field);
+      updateMessage();
+    });
+    field.addEventListener('blur', commit);
+    field.addEventListener('keydown', event => { if (event.key === 'Enter') field.blur(); });
+    all('[data-delta]',field.parentNode).forEach(button => button.addEventListener('click', () => {
+      field.value = quantity(field) + Number(button.dataset.delta);
+      commit();
+    }));
+  }
+  all('input[type="radio"]',request).forEach(radio => radio.addEventListener('change', () => {
+    if (radio.name === 'zone') chooseStop(radio.value,false);
+    if (radio.name === 'client') setApplicant(radio.value);
     updateMessage();
-    one('input[name=zone]:checked',request).focus({preventScroll:true});
+  }));
+  function showQuote(source, zone) {
+    one('#request-title').textContent = ['price','route'].includes(source) ? 'Расчёт стоимости' : 'Оформить пропуск';
+    if (zoneDialog.open) zoneDialog.close();
+    pick('zone', zone);
+    if (zone !== routeZone) chooseStop(zone,false);
+    updateMessage();
+    openDialog(request);
+  }
+  // Only the cover button has a departure sequence. The request opens as the truck leaves.
+  const launch = one('.truck-button');
+  const tractor = one('.tractor',launch);
+  let launchTimeout;
+  function cancelLaunch() {
+    clearTimeout(launchTimeout);
+    launch.classList.remove('running');
+    launch.removeAttribute('aria-busy');
+  }
+  function finishLaunch() {
+    if (!launch.classList.contains('running')) return;
+    cancelLaunch();
+    if (one('dialog[open]') || !menu.hidden) return;
+    launch.classList.add('departed');
+    request.classList.add('from-hero');
+    showQuote('', routeZone);
+  }
+  request.addEventListener('close', () => {
+    launch.classList.remove('departed');
+    request.classList.remove('from-hero');
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && launch.classList.contains('running')) cancelLaunch();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (launch.classList.contains('running') && !launch.contains(event.target)) cancelLaunch();
+  });
+  tractor.addEventListener('animationend', event => {
+    if (event.target === tractor && event.animationName === 'takeoff') finishLaunch();
   });
   all('[data-request]').forEach(link => link.addEventListener('click', event => {
     event.preventDefault();
-    const zone = link.dataset.request === 'route' ? routeZone : link.dataset.request === 'selected' ? selectedZone : enquiryZone;
-    const wantsPrice = ['price', 'route'].includes(link.dataset.request);
-    one('#request-title').textContent = wantsPrice ? 'Узнать стоимость' : 'Оформить пропуск';
-    if (zoneDialog.open) zoneDialog.close();
-    one('input[name=zone][value="' + zone + '"]', request).checked = true;
-    one('input[name=term][value="help"]', request).checked = true;
-    updateMessage();
-    openDialog(request);
+    if (link === launch && !reduceMotion.matches) {
+      if (launch.classList.contains('running')) return;
+      launch.classList.add('running');
+      launch.setAttribute('aria-busy','true');
+      launchTimeout = setTimeout(finishLaunch, 960);
+      return;
+    }
+    showQuote(link.dataset.request, link.dataset.request === 'selected' ? selectedZone : routeZone);
   }));
+  const bands = [
+    {days:1,term:'short',title:'1–5 суток'},
+    {days:6,term:'short',title:'6–10 суток'},
+    {days:1,term:'year',title:'до года'}
+  ];
+  for (const [zone, details] of Object.entries(zones)) {
+    const row = priceBody.insertRow();
+    const label = document.createElement('th');
+    label.scope = 'row';
+    label.textContent = details.name;
+    row.dataset.zone = zone;
+    row.append(label);
+    for (const band of bands) {
+      const rate = document.createElement('button');
+      rate.type = 'button';
+      rate.setAttribute('aria-haspopup','dialog');
+      rate.addEventListener('click', () => {
+        pick('term',band.term);
+        if (band.term === 'short' && (quantity(days) <= 5) !== (band.days <= 5)) days.value = band.days;
+        showQuote('price',zone);
+      });
+      row.insertCell().append(rate);
+    }
+  }
+  function refreshPrices(period) {
+    for (const button of all('[data-rate-light]')) {
+      button.setAttribute('aria-pressed',String(button.dataset.rateLight === period));
+    }
+    one('#rate-basis').textContent = period === 'night'
+      ? 'Ночной пропуск действует с 23:00 до 07:00.'
+      : 'Дневной пропуск действует и ночью. За круглосуточный проезд доплаты нет.';
+    for (const row of priceBody.rows) {
+      const zone = row.dataset.zone;
+      all('button',row).forEach((button,index) => {
+        const {unit} = permitPrices.quote({zone,period,count:1,...bands[index]});
+        button.textContent = money(unit);
+        button.setAttribute('aria-label', [zones[zone].name,bands[index].title,money(unit),'рассчитать'].join(', '));
+      });
+    }
+  }
+  all('[data-rate-light]').forEach(button => button.addEventListener('click', () => setTime(button.dataset.rateLight)));
+  setTime(tripTime);
   copy.addEventListener('click', async () => {
     resetCopy();
     try {
       await navigator.clipboard.writeText(message.textContent);
       one('use', copy).setAttribute('href', '#tick');
-      copyStatus.textContent = 'Текст скопирован';
+      copyStatus.textContent = 'Скопировано';
     } catch {
+      one('.quote-message').open = true;
       const range = document.createRange();
       range.selectNodeContents(message);
       const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      copyStatus.textContent = 'Скопируйте выделенный текст';
+      copyStatus.textContent = 'Текст выделен';
     }
     copiedTimeout = setTimeout(resetCopy, 3000);
   });
 
-  // Preview only. There are no editable fields, form submission or registry calls.
+  // Personalised list. Only the visible items are included in the copied text.
+  const applicants = all('[data-applicant]');
+  const checkBoxes = all('.paper-list input');
+  const docCount = one('#doc-count');
+  const docProgress = one('#doc-progress');
+  const listButton = one('#copy-list');
+  const fallback = one('#doc-fallback');
+  const circumstances = all('.circumstances input');
+  const visiblePapers = () => checkBoxes.filter(item => !item.closest('label').hidden);
+  let applicant = 'person';
+  let listTimeout;
+  function refreshChecklist() {
+    for (const item of all('[data-paper]')) {
+      const match = item.dataset.paper;
+      const option = circumstances.find(input => input.id === match);
+      item.hidden = option ? !option.checked : (applicant === 'person' ? 'person' : 'business') !== match;
+    }
+    const items = visiblePapers();
+    const done = items.filter(item => item.checked).length;
+    docCount.textContent = done === items.length ? 'Всё готово' : done + ' из ' + items.length;
+    docProgress.max = items.length;
+    docProgress.value = done;
+    fallback.hidden = true;
+    clearTimeout(listTimeout);
+    one('span', listButton).textContent = 'Скопировать список';
+  }
+  function setApplicant(value) {
+    applicant = value;
+    for (const button of applicants) {
+      button.setAttribute('aria-pressed',String(button.dataset.applicant === applicant));
+    }
+    refreshChecklist();
+  }
+  for (const button of applicants) {
+    button.addEventListener('click', () => {
+      setApplicant(button.dataset.applicant);
+      pick('client',applicant);
+    });
+  }
+  for (const input of [...checkBoxes,...circumstances]) input.addEventListener('change',refreshChecklist);
+  listButton.addEventListener('click', async () => {
+    const title = 'Документы на пропуск — ' + clientLabels[applicant];
+    const items = visiblePapers().map(item => (item.checked ? '✓ ' : '□ ') + item.nextElementSibling.textContent.trim());
+    const list = [title,...items,one('.paper-note').textContent.trim(),'https://transport.mos.ru/gruzoviki/ovnesenii'].join('\n');
+    try {
+      await navigator.clipboard.writeText(list);
+      one('span',listButton).textContent = 'Список скопирован';
+      clearTimeout(listTimeout);
+      listTimeout = setTimeout(refreshChecklist,2600);
+    } catch {
+      fallback.hidden = false;
+      fallback.value = list;
+      fallback.focus();
+      fallback.select();
+      one('span',listButton).textContent = 'Скопируйте выделенный текст';
+    }
+  });
+  setApplicant(checked('client'));
+
+  // Both actions are user-initiated. Registration data never goes through this site.
+  const checkLink = one('#manual-check');
+  const checkBase = checkLink.href;
   function showCheckMode(mode) {
     all('[data-mode]').forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode)));
-    one('#example-plate').hidden = mode !== 'plate';
-    one('#example-permit').hidden = mode !== 'permit';
+    const byPlate = mode === 'plate';
+    one('#check-hint').textContent = byPlate
+      ? 'Подготовьте госномер автомобиля вместе с кодом региона.'
+      : 'Подготовьте серию и номер пропуска. Держите под рукой госномер машины.';
+    const detail = byPlate ? 'по госномеру машины' : 'по серии и номеру';
+    checkLink.href = checkBase + '?text=' + encodeURIComponent('Здравствуйте! Помогите проверить грузовой пропуск ' +
+      detail + '. Действует ли он, для какой зоны и до какой даты?');
+    if (telegram) one('#tg-check').href = telegram + checkLink.search;
   }
   all('[data-mode]').forEach(tab => tab.addEventListener('click', () => showCheckMode(tab.dataset.mode)));
-  one('[data-check]').addEventListener('click', () => {
+  all('[data-check]').forEach(button => button.addEventListener('click', event => {
+    event.preventDefault();
     showCheckMode('plate');
-    openDialog(preview);
-  });
-
+    openDialog(checkDialog);
+  }));
   // The local office sketch stays available offline. The interactive map is opt-in.
   const mapWrap = one('#office-map');
   const loadMap = one('#load-map');

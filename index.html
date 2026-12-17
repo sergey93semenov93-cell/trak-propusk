@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#081b31">
-  <title>Тракпропуск — пропуска для грузовиков в Москву | МКАД, ТТК и СК</title>
-  <meta name="description" content="Помощь с оформлением разовых и годовых пропусков для грузовиков на МКАД, ТТК и Садовое кольцо. Подбор зоны, проверка документов и сопровождение заявки. Тракпропуск, Подольск.">
+  <meta name="yandex-metrika-id" content="">
+  <meta name="analytics-policy" content="">
+  <meta name="business-telegram" content="">
+  <title>Пропуска МКАД, ТТК, СК и регистрация в РНИС Москвы | Тракпропуск</title>
+  <meta name="description" content="Помощь с оформлением пропусков для грузовиков в Москву на МКАД, ТТК и СК. Рассчитайте стоимость, подготовьте документы и узнайте, как зарегистрировать машину в РНИС Москвы.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Тракпропуск">
-  <meta property="og:title" content="Пропуска для грузовиков в Москву — Тракпропуск">
-  <meta property="og:description" content="Поможем выбрать зону и подготовить документы для разового или годового пропуска на МКАД, ТТК и Садовое кольцо.">
+  <meta property="og:title" content="Грузовые пропуска в Москву и РНИС — Тракпропуск">
+  <meta property="og:description" content="Выберите зону пропуска, рассчитайте стоимость помощи с оформлением и проверьте, что нужно для регистрации грузовика в РНИС.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,6 +25,8 @@
     "@type": "LocalBusiness",
     "name": "Тракпропуск",
     "legalName": "ООО «КЛЕВЕР»",
+    "description": "Сопровождение оформления пропусков на МКАД, ТТК и Садовое кольцо. Информация о регистрации грузовиков в РНИС Москвы.",
+    "areaServed": "Москва",
     "telephone": "+79858754162",
     "openingHours": "Mo-Su 08:00-21:00",
     "address": {
@@ -35,6 +40,8 @@
     "hasMap": "https://yandex.ru/maps/org/183562690697"
   }
   </script>
+  <script defer src="prices.js"></script>
+  <script defer src="assets/metrics.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -61,6 +68,11 @@
     <symbol id="moon" viewBox="0 0 24 24"><path d="M20.6 14.6A9.1 9.1 0 0 1 9.4 3.4a9.1 9.1 0 1 0 11.2 11.2Z"/><path d="M17.5 3.3v5M15 5.8h5"/></symbol>
     <symbol id="camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h3l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.8" r="3.8"/><path d="M17.8 9h.4"/></symbol>
     <symbol id="path" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H17a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8.5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c2 2 5.5 3.4 9 3.9v5.5c0 4.7-3.6 8.5-9 10.6-5.4-2.1-9-5.9-9-10.6V5.9C6.5 5.4 10 4 12 2Z"/><path d="m8 12 2.8 2.8L16 9.5"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="support" viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3"/><rect x="3" y="11" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="11" width="4.5" height="6.5" rx="1.5"/><path d="M11 20h3"/></symbol>
+    <symbol id="signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2m9.2-9.2a6.5 6.5 0 0 1 0 9.2M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></symbol>
+    <symbol id="plane" viewBox="0 0 24 24"><path d="M20.4 3.4 2.7 10.25c-1.1.42-1.1.98-.19 1.24l4.68 1.46 1.8 5.4c.19.58.09.81.8.81.51 0 .75-.24 1.05-.52l2.26-2.23 4.73 3.48c.87.48 1.49.23 1.72-.8l3.02-14.26c.32-1.25-.48-1.99-2.17-1.43Z"/><path d="m7.2 13 10.4-6.2-7.1 7.8-.76 4.32m.76-4.32 2.6 1.81"/></symbol>
   </svg>
 
   <header id="header" class="header">
@@ -72,8 +84,9 @@
       <nav class="desktop-nav" aria-label="Основное меню">
         <a href="#passes">Пропуска</a>
         <a href="#route">Подбор зоны</a>
-        <a href="#steps">Как работаем</a>
-        <a href="#faq">Вопросы</a>
+        <a href="#prices">Цены</a>
+        <a href="#docs">Документы</a>
+        <a href="#rnis">РНИС</a>
         <a href="#contacts">Контакты</a>
       </nav>
       <div class="header-contact">
@@ -93,7 +106,10 @@
       <div class="wrap mobile-links">
         <a href="#passes">Виды пропусков <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="#route">Подбор зоны <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#prices">Стоимость оформления <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="#steps">Как работаем <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#docs">Документы <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#rnis">РНИС <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="#faq">Вопросы <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="#contacts">Контакты <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="tel:+79858754162">+7 (985) 875-41-62 <svg class="icon" aria-hidden="true"><use href="#phone"/></svg></a>
@@ -105,13 +121,112 @@
   <main id="main">
     <section class="hero" id="top" data-light="night" aria-labelledby="headline">
       <div class="hero-scene">
-        <img class="hero-photo" src="assets/moscow.webp" fetchpriority="high" width="1860" height="846" alt="">
-        <img class="hero-photo morning" src="assets/day.webp" fetchpriority="low" width="1860" height="846" alt="">
-        <svg class="light-trails" aria-hidden="true" viewBox="0 0 1500 164" preserveAspectRatio="none">
-          <path d="M-50 67 Q820 44 1560 6" pathLength="100"/>
-          <path d="M-50 165 Q870 124 1560 22" pathLength="100"/>
-          <path d="M90 164 Q1000 124 1560 25" pathLength="100"/>
-        </svg>
+        <div class="hero-stage">
+          <svg class="city-plate" viewBox="0 0 1860 846" width="1860" height="846" aria-hidden="true">
+            <defs>
+              <g id="skyline">
+                <image href="assets/moscow.webp" width="1860" height="846"/>
+                <image class="morning" href="assets/day.webp" width="1860" height="846"/>
+              </g>
+              <linearGradient id="east-fade" gradientUnits="userSpaceOnUse" x1="1018" x2="1049">
+                <stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/>
+              </linearGradient>
+              <linearGradient id="roof-fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="155" y2="291">
+                <stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/>
+              </linearGradient>
+              <mask id="east"><rect x="1018" y="0" width="842" height="846" fill="url(#east-fade)"/></mask>
+              <mask id="roofs"><rect width="1860" height="846" fill="url(#roof-fade)"/></mask>
+              <clipPath id="upper-rail"><path d="M1016 582 1860 595V846H1016Z"/></clipPath>
+              <clipPath id="tarmac"><path d="M0 656 1860 623V846H0Z"/></clipPath>
+              <linearGradient id="pavement" x1="0" x2="0" y1="0" y2="1">
+                <stop stop-color="#22374b" stop-opacity=".35"/><stop offset="1" stop-color="#111e34" stop-opacity=".1"/>
+              </linearGradient>
+              <linearGradient id="snow-streak">
+                <stop stop-color="#8efaff" stop-opacity="0"/><stop offset=".7" stop-color="#a1ffff"/><stop offset="1" stop-color="#dfffff" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="warning-bulb">
+                <stop stop-color="#ffd4cc" offset="0"/><stop stop-color="#ff4f37" offset=".14"/>
+                <stop stop-color="#ff241d" offset=".27" stop-opacity=".58"/><stop stop-color="#ff3024" offset="1" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="window-glow">
+                <stop stop-color="#fff"/><stop offset=".27" stop-color="#e0f6ff" stop-opacity=".72"/>
+                <stop offset="1" stop-color="#bedfff" stop-opacity="0"/>
+              </radialGradient>
+              <g id="red-lamp"><circle r="17" fill="url(#warning-bulb)"/><circle r="3" fill="#ff332e"/><circle r="1.25" fill="#ffe2c9"/></g>
+              <g id="office-floor">
+                <ellipse rx="23" ry="8" fill="url(#window-glow)" opacity=".8"/>
+                <path d="M-13 0h3m1 0h6M0 0h3m1 0h4m1 0h4" stroke="#fffef2" stroke-width="3"/>
+              </g>
+              <g id="sky-lights">
+                <g class="beacon-a">
+                  <use href="#red-lamp" x="772" y="406"/>
+                  <use href="#red-lamp" x="863" y="327"/>
+                  <use href="#red-lamp" x="996" y="293"/>
+                </g>
+                <g class="beacon-b">
+                  <use href="#red-lamp" x="724" y="445"/>
+                  <use href="#red-lamp" x="919" y="352"/>
+                  <use href="#red-lamp" x="961" y="295"/>
+                  <use href="#red-lamp" x="1026" y="389"/>
+                </g>
+                <g class="floor-a">
+                  <use href="#office-floor" transform="translate(814 382) rotate(5)"/>
+                  <use href="#office-floor" transform="translate(864 343) rotate(6) scale(.8 1)"/>
+                  <use href="#office-floor" transform="translate(954 321) rotate(-8) scale(.72 1)"/>
+                  <use href="#office-floor" transform="translate(1004 356) rotate(5) scale(.7 1)"/>
+                  <use href="#office-floor" transform="translate(778 427) scale(.5 1)"/>
+                </g>
+                <g class="floor-b">
+                  <use href="#office-floor" transform="translate(819 404) rotate(5)"/>
+                  <use href="#office-floor" transform="translate(865 367) rotate(4) scale(.87 1)"/>
+                  <use href="#office-floor" transform="translate(916 377) rotate(-6)"/>
+                  <use href="#office-floor" transform="translate(994 309) scale(.69 1)"/>
+                  <use href="#office-floor" transform="translate(953 349) rotate(-5) scale(.77 1)"/>
+                </g>
+              </g>
+              <clipPath id="lorry-cut">
+                <path d="M1056 386 1052 384 1054 355 1055 352 1058 306Q1059 299 1065 299L1069 297 1064 295 1068 291 1081 281 1093 278 1092 272 1098 245 1109 236Q1119 188 1160 184L1193 183 1204 177 1386 157Q1409 153 1431 155L1478 154 1499 156 1512 183 1487 178 1484 184 1519 199 1549 196Q1558 195 1562 199L1822 403 1825 410 1828 568 1823 573 1827 611 1825 614 1810 614 1807 633Q1805 646 1794 646L1777 647 1773 645 1761 652 1734 651 1728 630 1664 633 1656 642Q1654 678 1629 675L1605 681 1578 684 1561 677 1520 681Q1511 704 1475 702L1439 698 1433 675 1311 679 1302 674 1194 673Q1190 699 1157 701L1121 698Q1106 696 1101 669L1067 666Q1058 665 1059 653L1061 615 1059 610 1063 525 1076 515 1074 508 1067 500 1071 399Z"/>
+              </clipPath>
+            </defs>
+            <!-- Continue open sky, buildings, guard rail and pavement behind the vehicle. -->
+            <use href="#skyline"/>
+            <g mask="url(#east)">
+              <use href="#skyline" transform="translate(2094 0) scale(-1 1)"/>
+              <g mask="url(#roofs)"><use href="#skyline" transform="matrix(1.53 .012 0 .82 640 114)"/></g>
+              <g clip-path="url(#upper-rail)"><use href="#skyline" transform="translate(1016 267) scale(1 .56)"/></g>
+            </g>
+            <g clip-path="url(#tarmac)">
+              <use href="#skyline" transform="matrix(1.88 -.019 0 1 0 16)"/>
+              <path d="M0 656 1860 623V846H0Z" fill="url(#pavement)"/>
+              <path d="M0 723 1860 640 1100 678 0 727Z" fill="#e1edfd" opacity=".58"/>
+              <path d="M1195 854 1860 686" stroke="url(#snow-streak)" stroke-width="7" opacity=".62"/>
+            </g>
+            <use class="night-view" href="#sky-lights"/>
+          </svg>
+          <svg class="light-trails" aria-hidden="true" viewBox="0 0 1860 846">
+            <path d="M1960 603 950 605 0 603 -160 603" pathLength="100"/>
+            <path d="M1920 642 -140 739" pathLength="100"/>
+            <path d="M1920 637 -120 693" pathLength="100"/>
+            <path d="M1970 647 745 884" pathLength="100"/>
+            <path d="M1970 638 -180 822" pathLength="100"/>
+          </svg>
+          <div class="drive" aria-hidden="true">
+            <span class="truck-shadow"></span>
+            <svg class="truck-skin" viewBox="0 0 1860 846" width="1860" height="846">
+              <use href="#skyline" clip-path="url(#lorry-cut)"/>
+              <path d="M1172 189 1181 152M1385 157 1397 109" stroke="#0a1828" stroke-width="1.25"/>
+            </svg>
+            <span class="hub hub-front"></span><span class="hub hub-middle"></span><span class="hub hub-back"></span>
+            <span class="headlamp left-lamp"></span><span class="headlamp right-lamp"></span>
+            <span class="road-glow"></span>
+            <span class="cab-shine"></span>
+          </div>
+          <svg class="lane-dashes" aria-hidden="true" viewBox="0 0 1860 846">
+            <path d="M1970 670 -170 971" pathLength="100"/>
+            <path d="M1960 698 1030 960" pathLength="100"/>
+            <path d="M1940 661 -180 950" pathLength="100"/>
+          </svg>
+        </div>
       </div>
       <div class="wrap hero-inner">
         <div class="hero-copy">
@@ -125,12 +240,38 @@
           <h1 id="headline"><span>Пропуска для</span><br><span>грузовиков</span><br><span>в Москву</span></h1>
           <p>Поможем оформить разовый или годовой пропуск на&nbsp;МКАД, ТТК и&nbsp;Садовое кольцо</p>
           <div class="hero-actions">
-            <a class="button button-main" href="#contacts" data-request aria-haspopup="dialog" aria-label="Оформить пропуск">
-              <span>Оформить<span class="button-extra"> пропуск</span></span> <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg>
+            <a class="button button-main truck-button" href="#prices" data-request aria-haspopup="dialog" aria-label="Оформить пропуск">
+              <span class="cta-word">Оформить<span class="button-extra"> пропуск</span></span>
+              <span class="cta-track" aria-hidden="true">
+                <span class="tractor">
+                  <svg class="wind" viewBox="0 0 170 52">
+                    <path pathLength="100" d="M170 26 C139 26 129 25 110 16 S79 2 76 12 S88 22 88 12 C88 3 62 4 38 17"/>
+                    <path pathLength="100" d="M170 26 C128 26 105 27 87 36 S64 51 59 43 S69 30 70 41 C71 51 39 47 20 33"/>
+                    <path pathLength="100" d="M170 24 C116 22 99 24 65 21 S36 5 50 6 C63 7 53 24 31 21 L1 21"/>
+                    <path pathLength="100" d="M170 28 C146 28 126 36 122 42 C114 53 101 44 108 39 C117 33 104 26 70 27 L19 27"/>
+                    <path pathLength="100" d="M165 26H84 M60 26H2"/>
+                  </svg>
+                  <svg class="semi" viewBox="0 0 124 68" focusable="false">
+                    <g class="rig-body">
+                      <!-- Long hood, sleeper, paired stacks and a cut-out side window. -->
+                      <path d="M33 4 39 1v20h1.5v13H33V21h1V7h-1zm31 1 6-3v20h1v17h-7V22h1V8h-1z"/>
+                      <path d="M43 40V18l4-5h11.5l3 3v24z"/>
+                      <path fill-rule="evenodd" d="M73 40V18h13l6 2-1 3h-2l3.5 8 21.5 2 2 2v10h-5a13 13 0 0 0-22 6h-5V40zm3-17v9h12l-3.5-9z"/>
+                      <path d="M87 31h9v-6h-3v9h-4zM118 33h3v14h-3zM114 48h9v7h-9zM3 42h78v4H46l-4-4H3zM7 39h21l4 2H5zM32 36h12v5H32z"/>
+                      <path d="M48 48h4v8h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zm7 0h11v8H55zm14 0h4v8h-4zm7 0h8v3h-8zm-1 6h11v2H75z"/>
+                    </g>
+                    <g fill-rule="evenodd">
+                      <path d="M22 56a10 10 0 1 1-20 0 10 10 0 0 1 20 0zm-6.5 0a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0z"/>
+                      <path d="M44 56a10 10 0 1 1-20 0 10 10 0 0 1 20 0zm-6.5 0a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0z"/>
+                      <path d="M111 56a10 10 0 1 1-20 0 10 10 0 0 1 20 0zm-6.5 0a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0z"/>
+                    </g>
+                  </svg>
+                </span>
+              </span>
             </a>
-            <button type="button" class="button button-glass" data-check aria-haspopup="dialog" aria-label="Проверить пропуск">
+            <a href="https://transport.mos.ru/gruzoviki/reestr" target="_blank" rel="noopener noreferrer" class="button button-glass" data-check aria-haspopup="dialog" aria-label="Проверить пропуск">
               <svg class="icon" aria-hidden="true"><use href="#search"/></svg> <span>Проверить<span class="button-extra"> пропуск</span></span>
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -160,26 +301,48 @@
       </div>
     </section>
 
+    <section class="wrap facts" id="benefits" aria-label="Почему выбирают Тракпропуск">
+      <div class="fact">
+        <strong><span>200&nbsp;000</span><em>+</em></strong>
+        <p>Оформленных пропусков</p>
+      </div>
+      <div class="fact">
+        <strong><small>с</small> 2010</strong>
+        <p>Работаем с перевозчиками</p>
+      </div>
+      <div class="fact">
+        <strong>24<em>/</em>7</strong>
+        <p>Поддержка клиентов</p>
+      </div>
+      <div class="fact warranty">
+        <svg class="icon" aria-hidden="true"><use href="#shield"/></svg>
+        <div><strong>12 месяцев гарантии</strong>
+        <p>Если пропуск аннулируют, исправим бесплатно</p></div>
+      </div>
+    </section>
+
     <section class="risk wrap" id="control" aria-labelledby="risk-title">
       <div class="risk-photo" aria-hidden="true">
         <div class="camera-shot">
-          <img src="assets/control.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+          <img src="assets/control.webp" width="1536" height="1024" decoding="async" alt="">
+          <span class="lens-halo"></span>
           <span class="lens-light"></span>
           <span class="lens-flare"></span>
           <span class="sensor-light"></span>
           <span class="focus-box"><i></i><i></i><i></i><i></i></span>
         </div>
       </div>
+      <div class="risk-gloss" aria-hidden="true"></div>
       <div class="risk-copy">
-        <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#camera"/></svg> Камеры на маршруте</div>
-        <h2 id="risk-title">Чем рискуете<br> без пропуска?</h2>
-        <p>В&nbsp;Москве за&nbsp;проезд грузовика под запрещающий знак грозит штраф. Это касается и&nbsp;тех, кто ошибся с&nbsp;зоной. Например, с&nbsp;пропуском МКАД нельзя выезжать на&nbsp;ТТК.</p>
-        <dl class="fines">
-          <div><dt>За нарушение</dt><dd>7 500 <span>₽</span></dd></div>
-          <div><dt>За повторное</dt><dd>10 000 <span>₽</span></dd></div>
-        </dl>
+        <div class="section-label"><i aria-hidden="true"></i> Камеры на маршруте</div>
+        <h2 id="risk-title">Во что обойдётся<br> езда без пропуска?</h2>
+        <div class="fine-sum">
+          <strong>50&nbsp;000&nbsp;<span>₽</span></strong>
+          <span>Пример общей суммы<br>5 штрафов по&nbsp;10&nbsp;000&nbsp;₽</span>
+        </div>
+        <p>В&nbsp;Москве за&nbsp;проезд грузовика под запрещающий знак грозит штраф 7&nbsp;500&nbsp;₽, за&nbsp;повторное нарушение — 10&nbsp;000&nbsp;₽. За&nbsp;отдельные нарушения могут прийти несколько постановлений.</p>
         <div class="risk-actions">
-          <a class="button button-main" href="#route">Подобрать зону <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="button button-main" href="#prices" data-request="price" aria-haspopup="dialog">Рассчитать стоимость <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
           <a class="law" href="https://www.consultant.ru/document/cons_doc_LAW_34661/423d650543917f5abe5c2480d6fb3fca332f9d22/" target="_blank" rel="noopener noreferrer">Ч. 7 и 8 ст. 12.16 КоАП РФ<svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
         </div>
       </div>
@@ -229,11 +392,9 @@
             <button type="button" data-place-choice="ttk" aria-pressed="false">ТТК</button>
             <button type="button" data-place-choice="sk" aria-pressed="false">СК</button>
           </div>
-          <div class="scheme-caption">Условная схема Москвы</div>
         </div>
         <div class="plan-result">
           <div aria-live="polite" aria-atomic="true">
-            <span>Ориентировочно</span>
             <strong id="plan-answer">Пропуск МКАД</strong>
           </div>
           <a class="button button-dark" data-request="route" href="#contacts" aria-haspopup="dialog">Узнать стоимость <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
@@ -242,28 +403,119 @@
       </div>
     </section>
 
+    <section class="prices" id="prices" aria-labelledby="prices-title">
+      <div class="wrap prices-inner">
+        <div class="prices-intro">
+          <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#doc"/></svg> Стоимость услуг</div>
+          <h2 id="prices-title">Сколько стоит<br> оформление?</h2>
+          <p>Выберите цену в&nbsp;таблице, чтобы рассчитать стоимость для всех машин. Город выдаёт пропуск бесплатно. Вы платите за&nbsp;помощь с&nbsp;документами.</p>
+          <a class="button button-main" href="#contacts" data-request="price" aria-haspopup="dialog">Рассчитать стоимость <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+        </div>
+        <div class="rates-card">
+          <div class="rates-head">
+            <h3>За одну машину</h3>
+            <div class="rate-period" role="group" aria-label="Тариф по времени действия">
+              <button type="button" data-rate-light="day" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#sun"/></svg>День</button>
+              <button type="button" data-rate-light="night" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg>Ночь</button>
+            </div>
+          </div>
+          <table>
+            <caption class="sr-only">Примерные цены за помощь с оформлением пропуска на одну машину</caption>
+            <thead><tr><th scope="col">Зона</th><th scope="col">1–5 суток</th><th scope="col">6–10 суток</th><th scope="col">До года</th></tr></thead>
+            <tbody id="rate-rows"></tbody>
+          </table>
+          <noscript>Стоимость для вашей машины можно уточнить по телефону в разделе контактов.</noscript>
+          <p class="rates-hint" id="rate-basis">Ночной пропуск действует с 23:00 до 07:00.</p>
+          <p class="rate-disclaimer">Расчёт предварительный. Уточните итоговую сумму по вашему маршруту.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="steps" class="wrap work block-space" aria-labelledby="steps-heading">
       <div class="work-photo">
         <img src="assets/interchange.webp" alt="Грузовик на вечерней развязке в Москве" loading="lazy" decoding="async" width="1254" height="1254">
       </div>
       <div class="work-copy">
-        <h2 id="steps-heading">Как получить <br>пропуск</h2>
-        <p class="service-note">Город выдаёт пропуск бесплатно. Вы&nbsp;платите «Тракпропуску» за&nbsp;помощь с&nbsp;документами.</p>
+        <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg> Преимущества</div>
+        <h2 id="steps-heading">Чем мы поможем</h2>
         <ol class="timeline">
           <li>
-            <h3>Обсудим маршрут</h3>
-            <p>Расскажите, куда и&nbsp;когда едете. Подберём зону, срок действия и&nbsp;время проезда — днём или ночью.</p>
+            <h3>Подберём зону под ваш рейс</h3>
+            <p>Учтём погрузку, выгрузку и&nbsp;дорогу обратно. Если достаточно МКАД, вам не&nbsp;придётся переплачивать за&nbsp;пропуск в&nbsp;центр.</p>
           </li>
           <li>
-            <h3>Подготовим документы</h3>
-            <p>Дадим список для вашей поездки, проверим сведения о&nbsp;машине и&nbsp;поможем с&nbsp;подачей заявления.</p>
+            <h3>Проверим документы до подачи</h3>
+            <p>Сверим данные автомобиля, права водителя и&nbsp;подтверждение цели поездки. Подскажем, что исправить до отправки заявления.</p>
           </li>
           <li>
-            <h3>Проверим результат</h3>
-            <p>После одобрения сверим госномер, зону и&nbsp;срок действия пропуска в&nbsp;реестре Москвы.</p>
+            <h3>Останемся на связи после выдачи</h3>
+            <p>Сверим запись в&nbsp;реестре Москвы. Если пропуск аннулируют, поможем выяснить причину и&nbsp;исправить документы.</p>
           </li>
         </ol>
         <a class="button button-dark" href="#contacts" data-request aria-haspopup="dialog">Обсудить маршрут <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+      </div>
+    </section>
+
+    <section class="papers" id="docs" aria-labelledby="docs-title">
+      <div class="wrap docs-inner">
+        <div class="docs-intro">
+          <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#doc"/></svg> Перед подачей</div>
+          <h2 id="docs-title">Какие документы подготовить?</h2>
+          <p>Выберите, кто подаёт заявление. Отметьте готовые документы и&nbsp;скопируйте список для водителя. На&nbsp;каждую машину нужен свой комплект.</p>
+          <div class="segments applicant" role="group" aria-label="Заявитель">
+            <button type="button" aria-pressed="true" data-applicant="person">Физлицо</button>
+            <button type="button" aria-pressed="false" data-applicant="ip">ИП</button>
+            <button type="button" aria-pressed="false" data-applicant="company">Юрлицо</button>
+          </div>
+          <div class="circumstances">
+            <label><input id="rented" type="checkbox"><span>Машина не в собственности</span></label>
+            <label><input id="represented" type="checkbox"><span>Подаёт представитель</span></label>
+          </div>
+          <a class="source" href="https://transport.mos.ru/gruzoviki/ovnesenii" target="_blank" rel="noopener noreferrer">Требования Москвы <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+        </div>
+        <div class="paper-sheet">
+          <div class="paper-heading">
+            <h3>Список документов</h3>
+            <span id="doc-count" aria-live="polite"></span>
+          </div>
+          <progress id="doc-progress" value="0" max="4" aria-label="Готовность документов"></progress>
+          <div class="paper-list">
+            <label><input type="checkbox"><span>Свидетельство о регистрации машины <small>СТС грузовика</small></span></label>
+            <label><input type="checkbox"><span>Водительское удостоверение <small>С категорией для этого автомобиля</small></span></label>
+            <label><input type="checkbox"><span>Диагностическая карта <small>С заключением о соответствии требованиям безопасности</small></span></label>
+            <label data-paper="person"><input type="checkbox"><span>Подтверждение цели поездки <small>Например, документ на жильё или гараж по адресу въезда</small></span></label>
+            <label data-paper="business" hidden><input type="checkbox"><span>Документы на перевозку <small>Например, договор с пунктами погрузки и выгрузки или транспортная накладная</small></span></label>
+            <label data-paper="rented" hidden><input type="checkbox"><span>Право пользования машиной <small>Например, договор аренды или лизинга</small></span></label>
+            <label data-paper="represented" hidden><input type="checkbox"><span>Полномочия представителя <small>Например, доверенность на подачу заявления</small></span></label>
+          </div>
+          <p class="paper-note">Для электрогрузовика без установленного экологического класса понадобится ПТС или выписка из&nbsp;ЭПТС. Точный комплект зависит от&nbsp;цели поездки.</p>
+          <button type="button" id="copy-list" class="text-action"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg> <span aria-live="polite">Скопировать список</span></button>
+          <textarea id="doc-fallback" hidden readonly aria-label="Текст списка документов"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="rnis" id="rnis" aria-labelledby="rnis-title">
+      <div class="wrap rnis-inner">
+        <div class="rnis-copy">
+          <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#signal"/></svg> Спутниковый мониторинг</div>
+          <h2 id="rnis-title">Регистрация<br> в&nbsp;РНИС Москвы</h2>
+          <p>РНИС Москвы — единая региональная навигационно-информационная система. Она получает координаты грузовика. Если данные перестанут поступать, пропуск могут аннулировать.</p>
+          <ul class="rnis-steps">
+            <li><svg class="icon" aria-hidden="true"><use href="#tick"/></svg> Зарегистрируйте грузовик в&nbsp;РНИС</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#tick"/></svg> Проверьте, что трекер передаёт координаты</li>
+          </ul>
+          <div class="rnis-links">
+            <a class="button button-main" href="https://reg-rnis.mos.ru/" id="rnis-portal" target="_blank" rel="noopener noreferrer">Перейти в РНИС <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+            <a href="https://transport.mos.ru/common/upload/docs2/gruzoviki/instrukciya_1.pdf" class="source" target="_blank" rel="noopener noreferrer">Инструкция Москвы <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+          </div>
+        </div>
+        <div class="rnis-art" aria-hidden="true">
+          <img src="assets/rnis.svg" width="840" height="660" loading="lazy" decoding="async" alt="">
+          <div class="tracker-entry">
+            <div class="tracker-pulse"><img src="assets/rnis-pin.svg" width="840" height="660" loading="lazy" decoding="async" alt=""></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -290,7 +542,11 @@
           </details>
           <details>
             <summary>Какие документы подготовить?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-            <p>Для первой консультации достаточно знать госномер, характеристики автомобиля, адреса и&nbsp;даты поездок. Для заявления понадобятся документы на&nbsp;машину и&nbsp;подтверждение цели поездки. Точный перечень зависит от&nbsp;заявителя и&nbsp;вида пропуска.</p>
+            <p>Подготовьте сведения о&nbsp;машине, адресах и&nbsp;датах поездок. В&nbsp;<a href="#docs">списке документов</a> выберите заявителя и&nbsp;отметьте, какие документы уже есть.</p>
+          </details>
+          <details>
+            <summary>Зачем регистрировать грузовик в&nbsp;РНИС Москвы?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>РНИС получает данные о&nbsp;местоположении грузовика. Для пропуска важны и&nbsp;регистрация, и&nbsp;передача данных. Перед рейсом проверьте <a href="#rnis">подключение к&nbsp;РНИС</a>.</p>
           </details>
           <details>
             <summary>Сколько стоит оформление?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
@@ -311,6 +567,9 @@
           <a class="contact-phone" href="tel:+79858754162">+7 (985) 875-41-62</a>
           <a class="contact-whatsapp" href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer">
             <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg> +7 (915) 266-73-50 <span>WhatsApp</span> <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg>
+          </a>
+          <a data-telegram hidden class="contact-whatsapp" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#plane"/></svg> Написать в Telegram <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg>
           </a>
           <address>
             <a href="https://yandex.ru/maps/org/183562690697" target="_blank" rel="noopener noreferrer">
@@ -348,7 +607,18 @@
       </div>
       <a class="circle to-top" href="#top" aria-label="Наверх"><svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
     </div>
+    <div class="wrap stats-settings" hidden>
+      <a id="stats-policy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
+      <button type="button" id="stats-choice" aria-controls="stats-notice">Настройки аналитики</button>
+    </div>
   </footer>
+  <aside id="stats-notice" hidden aria-label="Настройки аналитики">
+    <p>Разрешить Яндекс Метрике собирать статистику посещений с помощью файлов cookie? Это поможет понять, какие разделы полезны водителям. <a id="stats-more" target="_blank" rel="noopener noreferrer">Подробнее</a></p>
+    <div>
+      <button type="button" id="stats-no">Без аналитики</button>
+      <button type="button" id="stats-yes">Разрешить</button>
+    </div>
+  </aside>
 
   <dialog id="zone-dialog" class="dialog zone-dialog" aria-labelledby="zone-title">
     <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
@@ -357,7 +627,6 @@
         <img data-map-for="mkad" src="assets/mkad-zone.svg" alt="" width="744" height="668">
         <img data-map-for="ttk" src="assets/ttk-zone.svg" alt="" width="744" height="668" hidden>
         <img data-map-for="sk" src="assets/sk-zone.svg" alt="" width="744" height="668" hidden>
-        <span>Условная схема</span>
       </div>
       <div class="zone-copy">
         <div class="segments" role="group" aria-label="Выберите зону пропуска">
@@ -375,59 +644,109 @@
     </div>
   </dialog>
 
-  <dialog id="request-dialog" class="dialog dialog-simple request-dialog" aria-labelledby="request-title">
+  <dialog id="request-dialog" class="dialog request-dialog" aria-labelledby="request-title">
     <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
-    <h2 id="request-title">Оформить пропуск</h2>
-    <p class="dialog-lead">Текст заявки можно скопировать или отправить в&nbsp;WhatsApp.</p>
-    <button class="trip-tag" type="button" hidden><span></span><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
-    <fieldset>
-      <legend>Зона действия</legend>
-      <div class="segments">
-        <label><input type="radio" name="zone" value="mkad"><span>МКАД</span></label>
-        <label><input type="radio" name="zone" value="ttk"><span>ТТК</span></label>
-        <label><input type="radio" name="zone" value="sk"><span>СК</span></label>
-        <label><input type="radio" name="zone" value="help" checked><span>Не знаю</span></label>
+    <div class="calc-layout">
+      <div class="calc-choices">
+        <h2 id="request-title">Оформить пропуск</h2>
+        <fieldset>
+          <legend>Зона действия</legend>
+          <div class="segments">
+            <label><input type="radio" name="zone" value="mkad" checked><span>МКАД</span></label>
+            <label><input type="radio" name="zone" value="ttk"><span>ТТК</span></label>
+            <label><input type="radio" name="zone" value="sk"><span>СК</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Срок действия</legend>
+          <div class="segments">
+            <label><input type="radio" name="term" value="short" checked><span>Разовый</span></label>
+            <label><input type="radio" name="term" value="year"><span>До года</span></label>
+          </div>
+        </fieldset>
+        <div class="quantity-pair">
+          <div class="fleet-row" id="day-quantity">
+            <label class="field-title" for="day-count">Суток <span>до 10</span></label>
+            <div class="stepper">
+              <button type="button" data-delta="-1" aria-label="Уменьшить срок" disabled><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button>
+              <input id="day-count" type="number" inputmode="numeric" min="1" max="10" step="1" value="1">
+              <button type="button" data-delta="1" aria-label="Увеличить срок"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+            </div>
+          </div>
+          <div class="fleet-row">
+            <label class="field-title" for="truck-count">Машин</label>
+            <div class="stepper">
+              <button type="button" data-delta="-1" aria-label="Убрать машину" disabled><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button>
+              <input id="truck-count" type="number" inputmode="numeric" min="1" max="9999" step="1" value="1">
+              <button type="button" data-delta="1" aria-label="Добавить машину"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="time-pick">
+          <div class="field-title" id="trip-label">Время рейса <span id="request-hours">23:00–07:00 мск</span></div>
+          <div class="time-control" data-light="night" role="group" aria-labelledby="trip-label">
+            <i class="time-thumb" aria-hidden="true"></i>
+            <button type="button" data-light-choice="day" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#sun"/></svg>День</button>
+            <button type="button" data-light-choice="night" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg>Ночь</button>
+            <button type="button" data-light-choice="all" aria-pressed="false" aria-label="Круглосуточно"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>24 часа</button>
+          </div>
+        </div>
+        <fieldset>
+          <legend>Кто оформляет</legend>
+          <div class="segments">
+            <label><input type="radio" name="client" value="person" checked><span>Физлицо</span></label>
+            <label><input type="radio" name="client" value="ip"><span>ИП</span></label>
+            <label><input type="radio" name="client" value="company"><span>Юрлицо</span></label>
+          </div>
+        </fieldset>
       </div>
-    </fieldset>
-    <fieldset>
-      <legend>Срок действия</legend>
-      <div class="segments">
-        <label><input type="radio" name="term" value="short"><span>Разовый</span></label>
-        <label><input type="radio" name="term" value="year"><span>Годовой</span></label>
-        <label><input type="radio" name="term" value="help" checked><span>Уточнить</span></label>
+      <div class="quote-panel">
+        <div class="quote-visual" aria-hidden="true">
+          <svg class="quote-lights night-view" viewBox="0 0 1860 846"><use href="#sky-lights"/></svg>
+          <svg class="quote-logo" viewBox="0 0 70 44"><image width="70" height="44" href="assets/road.svg"/></svg>
+        </div>
+        <div class="quote-details">
+          <div class="quote-summary" aria-live="polite" aria-atomic="true">
+            <p id="quote-caption"></p>
+            <strong id="quote-total"></strong>
+            <p id="quote-math"></p>
+          </div>
+          <p class="quote-disclaimer">Предварительная стоимость помощи с&nbsp;документами. Сам пропуск бесплатный.</p>
+          <details class="quote-message">
+            <summary>Текст заявки <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p id="message"></p>
+          </details>
+          <a class="button button-main" id="wa-request" href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg> Уточнить в WhatsApp
+          </a>
+          <a data-telegram hidden id="tg-request" class="button button-main" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#plane"/></svg> Уточнить в Telegram
+          </a>
+          <div class="quote-actions">
+            <button id="copy" type="button" aria-label="Скопировать заявку"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg> <span id="copy-status" role="status">Копировать</span></button>
+            <a class="dialog-phone" href="tel:+79858754162"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg> Позвонить</a>
+          </div>
+        </div>
       </div>
-    </fieldset>
-    <div class="message-area">
-      <p id="message" aria-live="polite"></p>
-      <button id="copy" class="circle" type="button" aria-label="Скопировать текст" title="Скопировать текст"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg></button>
     </div>
-    <span id="copy-status" role="status"></span>
-    <a class="button button-main" id="wa-request" href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer">
-      <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg> Перейти в WhatsApp
-    </a>
-    <a class="dialog-phone" href="tel:+79858754162">
-      <svg class="icon" aria-hidden="true"><use href="#phone"/></svg> +7 (985) 875-41-62
-    </a>
   </dialog>
-
   <dialog id="check-dialog" class="dialog dialog-simple check-dialog" aria-labelledby="check-title">
     <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
-    <div class="soon">Скоро на сайте</div>
-    <h2 id="check-title">Проверка пропуска</h2>
-    <p class="dialog-lead">Проверка на нашем сайте пока недоступна. Сейчас статус можно узнать в&nbsp;городском реестре.</p>
-    <div class="segments" role="group" aria-label="Способ проверки">
+    <h2 id="check-title">Проверить пропуск</h2>
+    <p class="dialog-lead">Проверьте статус, зону и&nbsp;срок действия в&nbsp;реестре Москвы или попросите нас помочь.</p>
+    <div class="segments" role="group" aria-label="Данные для проверки">
       <button type="button" aria-pressed="true" data-mode="plate">По госномеру</button>
       <button type="button" aria-pressed="false" data-mode="permit">По пропуску</button>
     </div>
-    <div class="check-fields" id="example-plate">
-      <label>Госномер автомобиля<input disabled placeholder="А 000 АА 777"></label>
-    </div>
-    <div class="check-fields" id="example-permit" hidden>
-      <label>Серия<input disabled placeholder="БА"></label>
-      <label>Номер пропуска<input disabled placeholder="0000000"></label>
-    </div>
-    <button class="button" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#search"/></svg> Проверить</button>
-    <a href="https://transport.mos.ru/gruzoviki/reestr" class="text-action" target="_blank" rel="noopener noreferrer">Открыть реестр Москвы <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+    <p id="check-hint" aria-live="polite"></p>
+    <a href="https://transport.mos.ru/gruzoviki/reestr" class="button button-dark" target="_blank" rel="noopener noreferrer">Открыть реестр Москвы <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+    <a href="https://wa.me/79152667350" id="manual-check" class="button button-main" target="_blank" rel="noopener noreferrer">
+      <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg> Попросить проверить
+    </a>
+    <a data-telegram hidden id="tg-check" class="button button-main" target="_blank" rel="noopener noreferrer">
+      <svg class="icon" aria-hidden="true"><use href="#plane"/></svg> Спросить в Telegram
+    </a>
+    <a class="dialog-phone" href="tel:+79858754162"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg> +7 (985) 875-41-62</a>
   </dialog>
 </body>
 </html>

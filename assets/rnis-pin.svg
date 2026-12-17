@@ -1,0 +1,30 @@
+<svg width="840" height="660" viewBox="0 0 840 660" xmlns="http://www.w3.org/2000/svg">
+  <title>Грузовик на связи с РНИС Москвы</title>
+  <defs><linearGradient id="glass" x2=".8" y2="1">
+      <stop stop-color="#eafffb"/><stop offset=".23" stop-color="#66ffea"/><stop offset=".67" stop-color="#0dd7ce"/><stop offset="1" stop-color="#02a4ae"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".2" y2=".9">
+      <stop stop-color="#70e7ef"/><stop offset=".18" stop-color="#12969f"/><stop offset=".31" stop-color="#035871"/><stop offset=".55" stop-color="#147586"/><stop offset="1" stop-color="#0ab1be"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" x2=".73" y2="1">
+      <stop stop-color="#0a2e48"/><stop offset="1" stop-color="#07455a"/>
+    </linearGradient>
+    <path id="pin" d="M422 391C406 375 305 269 305 205A117 117 0 1 1 539 205C539 269 438 375 422 391Z"/></defs>
+  <g id="tracker">
+    <g transform="translate(14 0)">
+      <use href="#pin" x="16" y="1" fill="url(#edge)" stroke="#209fa6" stroke-width="3"/>
+      <use href="#pin" x="8" y="1" fill="url(#edge)"/>
+      <use href="#pin" fill="url(#glass)" stroke="#affffa" stroke-width="2"/>
+      <circle cx="422" cy="207" r="81" fill="url(#face)" stroke="#9efffe" stroke-width="2"/>
+      <circle cx="425" cy="207" r="76" stroke="#041927" stroke-width="4" fill="none" opacity=".6"/>
+      <g transform="translate(368 170) scale(1.54)" fill="url(#glass)">
+        <path d="M1 42 19 2H24L8 42ZM46 2H51L69 42H62Z"/>
+        <path fill-rule="evenodd" d="M27 2H43L57 42H13ZM34 3V8H36V3ZM33.5 13 33 21H37L36.5 13ZM32.5 28 31.7 42H38.3L37.5 28Z"/>
+      </g>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-width="8" stroke="#9fffee">
+      <path d="M601 140Q644 204 601 268M269 140Q226 204 269 268" opacity=".84"/>
+      <path d="M642 109Q704 205 642 299M228 109Q166 205 228 299" opacity=".42"/>
+    </g>
+  </g>
+</svg>
