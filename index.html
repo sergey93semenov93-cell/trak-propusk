@@ -6,14 +6,13 @@
   <meta name="theme-color" content="#081b31">
   <meta name="yandex-metrika-id" content="">
   <meta name="analytics-policy" content="">
-  <meta name="business-telegram" content="">
-  <title>Пропуска МКАД, ТТК, СК и регистрация в РНИС Москвы | Тракпропуск</title>
-  <meta name="description" content="Помощь с оформлением пропусков для грузовиков в Москву на МКАД, ТТК и СК. Рассчитайте стоимость, подготовьте документы и узнайте, как зарегистрировать машину в РНИС Москвы.">
+  <title>Грузовые пропуска на МКАД, ТТК, СК и РНИС Москвы | Тракпропуск</title>
+  <meta name="description" content="Помощь с оформлением пропуска на МКАД, ТТК и СК. Разовый — 5 000 ₽, годовой — 12 000 ₽. К годовому два разовых бесплатно. Подбор зоны и РНИС Москвы.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Тракпропуск">
   <meta property="og:title" content="Грузовые пропуска в Москву и РНИС — Тракпропуск">
-  <meta property="og:description" content="Выберите зону пропуска, рассчитайте стоимость помощи с оформлением и проверьте, что нужно для регистрации грузовика в РНИС.">
+  <meta property="og:description" content="Разовый — 5 000 ₽, годовой — 12 000 ₽ за машину. Подберём зону и проверим документы. При оформлении годового — два разовых пропуска бесплатно.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +36,20 @@
       "addressCountry": "RU"
     },
     "geo": { "@type": "GeoCoordinates", "latitude": 55.473499, "longitude": 37.568017 },
-    "hasMap": "https://yandex.ru/maps/org/183562690697"
+    "hasMap": "https://yandex.ru/maps/org/183562690697",
+    "sameAs": ["https://yandex.ru/maps/org/183562690697"],
+    "paymentAccepted": "Наличные, оплата по счёту с НДС и без НДС",
+    "currenciesAccepted": "RUB",
+    "makesOffer": [
+      {
+        "@type": "Offer", "price": "5000", "priceCurrency": "RUB",
+        "itemOffered": {"@type": "Service", "name": "Помощь с оформлением разового пропуска на МКАД, ТТК или СК", "description": "Для одной машины на срок до 10 суток. Для парка свыше 50 машин цена по договорённости."}
+      },
+      {
+        "@type": "Offer", "price": "12000", "priceCurrency": "RUB",
+        "itemOffered": {"@type": "Service", "name": "Помощь с оформлением годового пропуска на МКАД, ТТК или СК", "description": "Для одной машины. Два разовых пропуска включены в стоимость. Для парка свыше 50 машин цена по договорённости."}
+      }
+    ]
   }
   </script>
   <script defer src="prices.js"></script>
@@ -74,7 +86,6 @@
     <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
     <symbol id="support" viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3"/><rect x="3" y="11" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="11" width="4.5" height="6.5" rx="1.5"/><path d="M11 20h3"/></symbol>
     <symbol id="signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2m9.2-9.2a6.5 6.5 0 0 1 0 9.2M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></symbol>
-    <symbol id="plane" viewBox="0 0 24 24"><path d="M20.4 3.4 2.7 10.25c-1.1.42-1.1.98-.19 1.24l4.68 1.46 1.8 5.4c.19.58.09.81.8.81.51 0 .75-.24 1.05-.52l2.26-2.23 4.73 3.48c.87.48 1.49.23 1.72-.8l3.02-14.26c.32-1.25-.48-1.99-2.17-1.43Z"/><path d="m7.2 13 10.4-6.2-7.1 7.8-.76 4.32m.76-4.32 2.6 1.81"/></symbol>
   </svg>
 
   <header id="header" class="header">
@@ -96,6 +107,9 @@
           <svg class="icon" aria-hidden="true"><use href="#phone"/></svg>
           <span>+7 (985) 875-41-62</span>
         </a>
+        <a data-max href="https://max.ru/u/f9LHodD0cOKv9jm0a8CL9K_G0IXcpIL9dJmMBOvTCrrJdlwauifE7y6gD0s" title="Написать Александру в MAX" class="circle header-wa header-max" target="_blank" rel="noopener noreferrer" aria-label="Написать Александру в MAX">
+          <img class="max-icon" src="assets/max.svg" alt="" width="24" height="24">
+        </a>
         <a class="circle header-wa" href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp">
           <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg>
         </a>
@@ -115,6 +129,7 @@
         <a href="#faq">Вопросы <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="#contacts">Контакты <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="tel:+79858754162">+7 (985) 875-41-62 <svg class="icon" aria-hidden="true"><use href="#phone"/></svg></a>
+        <a data-max href="https://max.ru/u/f9LHodD0cOKv9jm0a8CL9K_G0IXcpIL9dJmMBOvTCrrJdlwauifE7y6gD0s" title="Написать Александру в MAX" target="_blank" rel="noopener noreferrer">Александр в MAX <img class="max-icon" src="assets/max.svg" alt="" width="24" height="24"></a>
         <a href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer">WhatsApp <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg></a>
       </div>
     </nav>
@@ -229,7 +244,7 @@
             <span class="shift-range" aria-live="polite">23:00 — 07:00 мск</span>
           </div>
           <h1 id="headline"><span>Пропуска для</span><br><span>грузовиков</span><br><span>в Москву</span></h1>
-          <p>Поможем оформить разовый или годовой пропуск на&nbsp;МКАД, ТТК и&nbsp;Садовое кольцо</p>
+          <p>Разовый — <b>5&nbsp;000&nbsp;₽</b>, годовой — <b>12&nbsp;000&nbsp;₽</b>.<br>К годовому — <b>два разовых</b> в&nbsp;подарок.</p>
           <div class="hero-actions">
             <a class="button button-main truck-button" href="#prices" data-request aria-haspopup="dialog" aria-label="Оформить пропуск">
               <canvas class="jet" aria-hidden="true"></canvas>
@@ -352,7 +367,7 @@
             </g>
             <circle class="stamp-ripple" cx="23.5" cy="23" r="7" stroke="#0ac9b8" opacity="0"/>
           </svg>
-          <strong>200&nbsp;000<em>+</em></strong>
+          <strong>23&nbsp;000<em>+</em></strong>
         </div>
         <p>Оформленных пропусков</p>
       </div>
@@ -370,7 +385,7 @@
             <use class="page-turn second" href="#date-sheet"/>
             <use class="page-turn" href="#date-sheet"/>
           </svg>
-          <strong><small>с</small> 2010</strong>
+          <strong><small>с</small> 2011</strong>
         </div>
         <p>Работаем с перевозчиками</p>
       </div>
@@ -490,25 +505,28 @@
         <div class="prices-intro">
           <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#doc"/></svg> Стоимость услуг</div>
           <h2 id="prices-title">Сколько стоит<br> оформление?</h2>
-          <p>Выберите цену в&nbsp;таблице, чтобы рассчитать стоимость для всех машин. Город выдаёт пропуск бесплатно. Вы платите за&nbsp;помощь с&nbsp;документами.</p>
+          <p>Для МКАД, ТТК и&nbsp;Садового кольца цена одинаковая. Вы платите за&nbsp;помощь с&nbsp;документами. Город выдаёт сам пропуск бесплатно.</p>
           <a class="button button-main" href="#contacts" data-request="price" aria-haspopup="dialog">Рассчитать стоимость <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
         </div>
         <div class="rates-card">
           <div class="rates-head">
             <h3>За одну машину</h3>
-            <div class="rate-period" role="group" aria-label="Тариф по времени действия">
+            <div class="rate-period" role="group" aria-label="Время поездки">
               <button type="button" data-rate-light="day" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#sun"/></svg>День</button>
               <button type="button" data-rate-light="night" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg>Ночь</button>
             </div>
           </div>
-          <table>
-            <caption class="sr-only">Примерные цены за помощь с оформлением пропуска на одну машину</caption>
-            <thead><tr><th scope="col">Зона</th><th scope="col">1–5 суток</th><th scope="col">6–10 суток</th><th scope="col">До года</th></tr></thead>
-            <tbody id="rate-rows"></tbody>
-          </table>
-          <noscript>Стоимость для вашей машины можно уточнить по телефону в разделе контактов.</noscript>
-          <p class="rates-hint" id="rate-basis">Ночной пропуск действует с 23:00 до 07:00.</p>
-          <p class="rate-disclaimer">Расчёт предварительный. Уточните итоговую сумму по вашему маршруту.</p>
+          <div class="rate-options">
+            <a class="rate-option" href="#contacts" data-request="price" data-rate="short" aria-haspopup="dialog">
+              <span>Разовый <small>До 10 суток</small></span><strong>5&nbsp;000&nbsp;₽</strong><svg class="icon" aria-hidden="true"><use href="#up-right"/></svg>
+            </a>
+            <a class="rate-option" href="#contacts" data-request="price" data-rate="year" aria-haspopup="dialog">
+              <span>Годовой <small>Два разовых в подарок</small></span><strong>12&nbsp;000&nbsp;₽</strong><svg class="icon" aria-hidden="true"><use href="#up-right"/></svg>
+            </a>
+          </div>
+          <p class="rates-hint" id="rate-basis">Ночной пропуск действует с 23:00 до 07:00. Если есть дневной, отдельный ночной не нужен.</p>
+          <p class="rate-disclaimer">Принимаем наличные и&nbsp;оплату по&nbsp;счёту с&nbsp;НДС и&nbsp;без&nbsp;НДС.</p>
+          <a class="fleet-link" href="#contacts" data-request="fleet" aria-haspopup="dialog">В парке больше 50 машин? <b>Узнать цену <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></b></a>
         </div>
       </div>
     </section>
@@ -523,7 +541,7 @@
         <ol class="timeline">
           <li>
             <h3>Подберём зону под ваш рейс</h3>
-            <p>Учтём погрузку, выгрузку и&nbsp;дорогу обратно. Если достаточно МКАД, вам не&nbsp;придётся переплачивать за&nbsp;пропуск в&nbsp;центр.</p>
+            <p>Учтём погрузку, выгрузку и&nbsp;дорогу обратно. Подскажем, какой пропуск охватит весь маршрут и&nbsp;время рейса.</p>
           </li>
           <li>
             <h3>Проверим документы до подачи</h3>
@@ -625,7 +643,7 @@
           </details>
           <details>
             <summary>Можно ли ехать ночью с дневным пропуском?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-            <p>Да. По&nbsp;<a href="https://transport.mos.ru/gruzoviki/ovnesenii" target="_blank" rel="noopener noreferrer">правилам Москвы</a> дневной пропуск действует и&nbsp;ночью. Ночной пропуск рассчитан на&nbsp;период с&nbsp;23:00 до&nbsp;07:00. Сверьте даты и&nbsp;зону действия перед рейсом.</p>
+            <p>Да. По&nbsp;<a href="https://transport.mos.ru/gruzoviki/ovnesenii" target="_blank" rel="noopener noreferrer">правилам Москвы</a> дневной пропуск действует и&nbsp;ночью. Отдельный ночной оформлять не&nbsp;нужно. Ночной пропуск рассчитан на&nbsp;период с&nbsp;23:00 до&nbsp;07:00. Сверьте даты и&nbsp;зону действия перед рейсом.</p>
           </details>
           <details>
             <summary>Какие документы подготовить?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
@@ -637,7 +655,11 @@
           </details>
           <details>
             <summary>Сколько стоит оформление?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-            <p>Город выдаёт пропуск бесплатно. Подготовка и&nbsp;проверка документов специалистами «Тракпропуска» оплачиваются отдельно. <a href="#contacts" data-request="price" aria-haspopup="dialog">Узнайте стоимость</a> для вашей зоны и&nbsp;срока действия пропуска.</p>
+            <p>Помощь с оформлением разового пропуска стоит 5&nbsp;000&nbsp;₽, годового — 12&nbsp;000&nbsp;₽ за&nbsp;машину. При заказе годового два разовых пропуска оформим бесплатно. Цена одинакова для МКАД, ТТК и&nbsp;СК. Сам пропуск город выдаёт бесплатно. <a href="#prices" data-request="price" aria-haspopup="dialog">Рассчитать стоимость</a></p>
+          </details>
+          <details>
+            <summary>Как оплатить оформление для автопарка?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>Работаем с физлицами, ИП и&nbsp;организациями. Оплатить можно наличными или по&nbsp;счёту с&nbsp;НДС и&nbsp;без&nbsp;НДС. Если в&nbsp;парке больше 50&nbsp;машин, <a href="#contacts" data-request="fleet" aria-haspopup="dialog">согласуем цену отдельно</a>.</p>
           </details>
           <details>
             <summary>Где проверить действительность пропуска?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
@@ -652,12 +674,13 @@
         <div class="contact-copy">
           <h2 id="contact-heading">Контакты</h2>
           <a class="contact-phone" href="tel:+79858754162">+7 (985) 875-41-62</a>
+          <a data-max href="https://max.ru/u/f9LHodD0cOKv9jm0a8CL9K_G0IXcpIL9dJmMBOvTCrrJdlwauifE7y6gD0s" title="Написать Александру в MAX" class="contact-whatsapp" target="_blank" rel="noopener noreferrer">
+            <img class="max-icon" src="assets/max.svg" alt="" width="24" height="24"> <b>Написать Александру в MAX</b> <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg>
+          </a>
           <a class="contact-whatsapp" href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer">
             <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg> +7 (915) 266-73-50 <span>WhatsApp</span> <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg>
           </a>
-          <a data-telegram hidden class="contact-whatsapp" target="_blank" rel="noopener noreferrer">
-            <svg class="icon" aria-hidden="true"><use href="#plane"/></svg> Написать в Telegram <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg>
-          </a>
+          <a class="text-action contact-callback" href="#prices" data-request="callback" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg> Заказать звонок</a>
           <address>
             <a href="https://yandex.ru/maps/org/183562690697" target="_blank" rel="noopener noreferrer">
               <svg class="icon" aria-hidden="true"><use href="#pin"/></svg>
@@ -694,6 +717,7 @@
       </div>
       <a class="circle to-top" href="#top" aria-label="Наверх"><svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
     </div>
+    <div class="wrap footer-privacy"><button type="button" data-privacy="policy">Обработка персональных данных</button></div>
     <div class="wrap stats-settings" hidden>
       <a id="stats-policy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
       <button type="button" id="stats-choice" aria-controls="stats-notice">Настройки аналитики</button>
@@ -732,14 +756,26 @@
   </dialog>
 
   <dialog id="request-dialog" class="dialog request-dialog" aria-labelledby="request-title">
+    <div class="calc-top">
+      <button type="button" class="calc-back" id="calc-back" hidden aria-label="Вернуться к расчёту"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <h2 tabindex="-1" id="request-title">Оформить пропуск</h2>
+      <span class="calc-progress" aria-hidden="true"></span>
+      <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
     <div class="calc-layout">
-      <div class="calc-top">
-        <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
-        <h2 id="request-title">Оформить пропуск</h2>
+      <div class="quote-panel" id="quote-panel">
+        <div class="quote-visual" aria-hidden="true">
+          <svg class="quote-lights night-view" viewBox="0 0 1860 846"><use href="#sky-lights"/></svg>
+        </div>
+        <div class="quote-summary" aria-live="polite" aria-atomic="true">
+          <strong id="quote-total"></strong>
+          <p id="quote-math"></p>
+        </div>
       </div>
-      <div class="calc-choices">
+      <div class="calc-choices" id="trip-step">
+        <div id="route-lines" hidden aria-label="Маршруты в заявке" role="group"></div>
         <fieldset>
-          <legend>Зона действия</legend>
+          <legend>Зона пропуска</legend>
           <div class="segments">
             <label><input type="radio" name="zone" value="mkad" checked><span>МКАД</span></label>
             <label><input type="radio" name="zone" value="ttk"><span>ТТК</span></label>
@@ -747,10 +783,10 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend>Срок действия</legend>
+          <legend>Срок</legend>
           <div class="segments">
             <label><input type="radio" name="term" value="short" checked><span>Разовый</span></label>
-            <label><input type="radio" name="term" value="year"><span>До года</span></label>
+            <label><input type="radio" name="term" value="year"><span>Годовой</span></label>
           </div>
         </fieldset>
         <div class="quantity-pair">
@@ -780,42 +816,47 @@
             <button type="button" data-light-choice="all" aria-pressed="false" aria-label="Круглосуточно"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>24 часа</button>
           </div>
         </div>
+        <div class="trip-extra">
+          <button type="button" id="add-route"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg> Добавить другой маршрут</button>
+          <label class="large-fleet" hidden><input type="checkbox" id="large-fleet"> В парке больше 50 машин</label>
+        </div>
+        <button type="button" class="button button-main" id="to-callback">Оставить номер <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <form id="callback-form" method="post" action="/api/requests" hidden class="ym-disable-keys">
+        <p id="quote-caption"></p>
+        <button type="button" id="attach-route" hidden><svg class="icon" aria-hidden="true"><use href="#plus"/></svg> Добавить маршрут и расчёт</button>
+        <div class="lead-fields">
+          <label class="lead-field">Телефон
+            <input id="lead-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" required maxlength="28" placeholder="+7 (___) ___-__-__">
+          </label>
+          <label class="lead-field">Имя <span>по желанию</span>
+            <input id="lead-name" type="text" name="name" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться">
+          </label>
+        </div>
         <fieldset>
-          <legend>Кто оформляет</legend>
+          <legend>Кто обращается</legend>
           <div class="segments">
             <label><input type="radio" name="client" value="person" checked><span>Физлицо</span></label>
             <label><input type="radio" name="client" value="ip"><span>ИП</span></label>
             <label><input type="radio" name="client" value="company"><span>Юрлицо</span></label>
           </div>
         </fieldset>
+        <div class="consent-row">
+          <input type="checkbox" id="lead-agree" name="consent" required>
+          <span><label for="lead-agree">Даю согласие на обработку персональных данных для обратного звонка.</label> <button type="button" data-privacy="consent">Условия</button> · <button type="button" data-privacy="policy">Политика</button></span>
+        </div>
+        <p id="lead-error" role="alert" hidden></p>
+        <button type="submit" class="button button-main" id="send-lead"><span>Перезвоните мне</span> <svg class="icon" aria-hidden="true"><use href="#phone"/></svg></button>
+      </form>
+      <div class="lead-done" id="lead-done" hidden role="status">
+        <svg class="icon" aria-hidden="true"><use href="#tick"/></svg>
+        <p>Перезвоним по&nbsp;указанному номеру, чтобы обсудить поездку.</p>
+        <button type="button" class="button button-dark" id="lead-finish">Готово</button>
       </div>
-      <div class="quote-panel">
-        <div class="quote-visual" aria-hidden="true">
-          <svg class="quote-lights night-view" viewBox="0 0 1860 846"><use href="#sky-lights"/></svg>
-          <svg class="quote-logo" viewBox="0 0 70 44"><image width="70" height="44" href="assets/road.svg"/></svg>
-        </div>
-        <div class="quote-details">
-          <div class="quote-summary" aria-live="polite" aria-atomic="true">
-            <p id="quote-caption"></p>
-            <strong id="quote-total"></strong>
-            <p id="quote-math"></p>
-          </div>
-          <p class="quote-disclaimer">Предварительная стоимость помощи с&nbsp;документами. Сам пропуск бесплатный.</p>
-          <details class="quote-message">
-            <summary>Текст заявки <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-            <p id="message"></p>
-          </details>
-          <a class="button button-main" id="wa-request" href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer">
-            <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg> Уточнить в WhatsApp
-          </a>
-          <a data-telegram hidden id="tg-request" class="button button-main" target="_blank" rel="noopener noreferrer">
-            <svg class="icon" aria-hidden="true"><use href="#plane"/></svg> Уточнить в Telegram
-          </a>
-          <div class="quote-actions">
-            <button id="copy" type="button" aria-label="Скопировать заявку"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg> <span id="copy-status" role="status">Копировать</span></button>
-            <a class="dialog-phone" href="tel:+79858754162"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg> Позвонить</a>
-          </div>
-        </div>
+      <div class="quick-channels" role="group" aria-label="Связаться напрямую">
+        <a data-max href="https://max.ru/u/f9LHodD0cOKv9jm0a8CL9K_G0IXcpIL9dJmMBOvTCrrJdlwauifE7y6gD0s" title="Написать Александру в MAX" target="_blank" rel="noopener noreferrer" aria-label="Написать Александру в MAX"><img class="max-icon" src="assets/max.svg" alt="" width="24" height="24"> <span>MAX</span></a>
+        <a id="wa-request" href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp с параметрами заявки"><svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg> WhatsApp</a>
+        <a href="tel:+79858754162"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg> Позвонить</a>
       </div>
     </div>
   </dialog>
@@ -829,13 +870,33 @@
     </div>
     <p id="check-hint" aria-live="polite"></p>
     <a href="https://transport.mos.ru/gruzoviki/reestr" class="button button-dark" target="_blank" rel="noopener noreferrer">Открыть реестр Москвы <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
-    <a href="https://wa.me/79152667350" id="manual-check" class="button button-main" target="_blank" rel="noopener noreferrer">
-      <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg> Попросить проверить
-    </a>
-    <a data-telegram hidden id="tg-check" class="button button-main" target="_blank" rel="noopener noreferrer">
-      <svg class="icon" aria-hidden="true"><use href="#plane"/></svg> Спросить в Telegram
-    </a>
+    <div class="check-chats">
+      <a data-max href="https://max.ru/u/f9LHodD0cOKv9jm0a8CL9K_G0IXcpIL9dJmMBOvTCrrJdlwauifE7y6gD0s" title="Написать Александру в MAX" target="_blank" rel="noopener noreferrer"><img class="max-icon" src="assets/max.svg" alt="" width="24" height="24"> <span>MAX</span></a>
+      <a href="https://wa.me/79152667350" id="manual-check" target="_blank" rel="noopener noreferrer" aria-label="Попросить проверить в WhatsApp">
+        <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg> WhatsApp
+      </a>
+    </div>
+
     <a class="dialog-phone" href="tel:+79858754162"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg> +7 (985) 875-41-62</a>
   </dialog>
+  <dialog id="privacy-dialog" class="dialog dialog-simple privacy-dialog" aria-labelledby="privacy-title">
+    <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="privacy-title">Персональные данные</h2>
+    <div id="consent-text">
+      <p>Даю ООО «КЛЕВЕР» (ИНН 7723380269) согласие на обработку моего телефона, имени, если я его указал, и&nbsp;выбранных параметров заявки для связи со мной и&nbsp;консультации по&nbsp;пропуску.</p>
+      <p>Разрешаю собрать, записать, передать ответственному сотруднику через MAX, хранить и&nbsp;использовать эти сведения для ответа, а&nbsp;затем удалить. Обработка может быть автоматизированной.</p>
+      <p>Согласие действует до завершения консультации или до отзыва. Отозвать его можно, обратившись к&nbsp;оператору по&nbsp;контактам ниже.</p>
+    </div>
+    <div id="policy-text" hidden>
+      <p>Оператор сайта «Тракпропуск» — ООО «КЛЕВЕР», ИНН 7723380269. Для ответа на заявку мы обрабатываем телефон, имя по&nbsp;желанию, тип заявителя и&nbsp;параметры поездки, которые вы выбрали.</p>
+      <p>Основание обработки — ваше согласие. После нажатия «Перезвоните мне» сервер проверяет заявку и&nbsp;передаёт её ответственному сотруднику в закрытый диалог через бота MAX. Эти данные не&nbsp;используются для рекламных рассылок. Отдельно выбранный мессенджер обрабатывает сообщения по своим правилам.</p>
+      <p>Доступ предоставляется сотрудникам, которым сведения нужны для ответа. После завершения консультации или отзыва согласия данные подлежат удалению, если закон не&nbsp;требует их сохранить. По вопросам доступа, исправления, удаления или отзыва согласия свяжитесь с&nbsp;нами.</p>
+    </div>
+    <p>Московская область, Подольск, Быковская улица, 11.<br><a href="tel:+79858754162">+7 (985) 875-41-62</a></p>
+  </dialog>
+  <div id="wa-help" hidden role="status">
+    <span>WhatsApp не открылся? <a href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer" id="wa-fallback">Другой способ входа</a></span>
+    <button type="button" aria-label="Скрыть подсказку"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
 </body>
 </html>

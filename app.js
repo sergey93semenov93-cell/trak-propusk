@@ -30,7 +30,7 @@
       button.setAttribute('aria-pressed',String(button.dataset.lightChoice === active));
     }
     one('.shift-range').textContent = value === 'all' ? 'Круглосуточно' : periods[value].range;
-    one('#request-hours').textContent = periods[value].range;
+    one('#request-hours').textContent = value === 'day' ? 'Ночной не нужен' : periods[value].range;
     refreshPrices(lighting);
     updateMessage();
   }
@@ -318,83 +318,287 @@
   });
   planner.classList.add('ready');
 
-  const message = one('#message');
-  const copy = one('#copy');
-  const copyStatus = one('#copy-status');
-  const whatsapp = one('#wa-request');
+  // A single set of controls edits the current route. Other routes stay in the same order.
   const trucks = one('#truck-count');
   const days = one('#day-count');
+  const whatsapp = one('#wa-request');
   const baseURL = whatsapp.href;
-  const username = one('meta[name="business-telegram"]').content.trim().replace(/^@/,'');
-  const telegram = /^[a-z][a-z0-9_]{3,30}[a-z0-9]$/i.test(username) ? 'https://t.me/' + username : '';
-  if (telegram) {
-    for (const link of all('[data-telegram]')) {
-      link.href = telegram;
-      link.hidden = false;
-    }
-  }
-  const priceBody = one('#rate-rows');
-  const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₽';
-  const clientLabels = { person: 'Физлицо', ip: 'ИП', company: 'Юрлицо' };
+  const money = permitPrices.rubles;
+  const clientLabels = {person:'Физлицо', ip:'ИП', company:'Юрлицо'};
   const quantity = field => Math.min(Number(field.max), Math.max(1, Math.trunc(field.valueAsNumber) || 1));
   const checked = name => one('input[name="' + name + '"]:checked', request).value;
   const pick = (name, value) => { one('input[name="' + name + '"][value="' + value + '"]', request).checked = true; };
-  const durationText = n => n === 1 ? '1 день' : n < 5 ? n + ' дня' : n + ' дней';
   const planRate = one('#plan-rate');
   const planIcon = one('.plan-unit use');
-  function showSelectedRate(zone, termName, result) {
-    const value = money(result.unit) + ' за авто';
-    planRate.textContent = value;
-    const hint = periods[tripTime].message + ' · ' + termName + ' · ' + value;
-    planRate.parentElement.title = hint;
-    planRate.parentElement.setAttribute('aria-label',hint);
-    planIcon.setAttribute('href', {day:'#sun',night:'#moon',all:'#clock'}[tripTime]);
-    const active = one('tr[data-zone="' + zone + '"]',priceBody).cells[result.column + 1].querySelector('button');
-    const previous = one('[aria-current]',priceBody);
-    if (previous !== active) {
-      previous?.removeAttribute('aria-current');
-      active.setAttribute('aria-current','true');
-    }
-  }
-  let copiedTimeout;
-  function resetCopy() {
-    clearTimeout(copiedTimeout);
-    one('use', copy).setAttribute('href', '#copy-icon');
-    copyStatus.textContent = 'Копировать';
-  }
-  function updateMessage() {
-    const zone = checked('zone');
+  const addRoute = one('#add-route');
+  const routeLines = one('#route-lines');
+  const fleet = one('#large-fleet');
+  const form = one('#callback-form');
+  const phone = one('#lead-phone');
+  const firstName = one('#lead-name');
+  const consent = one('#lead-agree');
+  const sendLead = one('#send-lead');
+  const leadError = one('#lead-error');
+  const heading = one('#request-title');
+  const returnToTrip = one('#calc-back');
+  let activeLine = 0;
+  let items = [];
+  let directCall = false;
+  let title = 'Оформить пропуск';
+  let sending = false;
+  let revision = null;
+
+  function currentLine() {
     const term = checked('term');
-    const count = quantity(trucks);
-    const duration = quantity(days);
-    const client = clientLabels[checked('client')];
+    return {zone:checked('zone'), term, period:tripTime, count:quantity(trucks),
+      ...(term === 'short' ? {days:quantity(days)} : {})};
+  }
+  function selection() {
+    return {items:directCall ? [] : items, client:checked('client'), largeFleet:!directCall && fleet.checked};
+  }
+  function renderRoutes() {
+    routeLines.hidden = items.length < 2;
+    addRoute.hidden = items.length >= 12;
+    if (routeLines.hidden) { routeLines.replaceChildren(); return; }
+    while (routeLines.childElementCount > items.length) routeLines.lastElementChild.remove();
+    items.forEach((item,index) => {
+      let row = routeLines.children[index];
+      if (!row) {
+        row = document.createElement('div');
+        const edit = document.createElement('button');
+        const remove = document.createElement('button');
+        edit.type = remove.type = 'button';
+        edit.addEventListener('click', () => selectLine(index));
+        remove.textContent = '×';
+        remove.setAttribute('aria-label','Удалить маршрут ' + (index + 1));
+        remove.addEventListener('click', () => {
+          items.splice(index,1);
+          selectLine(index < activeLine ? activeLine-1 : Math.min(activeLine,items.length-1));
+          if (routeLines.hidden) addRoute.focus({preventScroll:true});
+        });
+        row.append(edit,remove);
+        routeLines.append(row);
+      }
+      const edit = row.firstElementChild;
+      edit.textContent = permitPrices.routeText(item);
+      edit.setAttribute('aria-pressed',String(index === activeLine));
+    });
+  }
+  function selectLine(index) {
+    activeLine = index;
+    const item = items[index];
+    pick('zone',item.zone);
+    pick('term',item.term);
+    trucks.value = item.count;
+    days.value = item.days ?? 1;
+    if (routeZone !== item.zone) chooseStop(item.zone,false);
+    setTime(item.period);
+    if (!routeLines.hidden) routeLines.children[index].firstElementChild.focus({preventScroll:true});
+  }
+  addRoute.addEventListener('click', () => {
+    if (items.length >= 12) return;
+    items.push({...currentLine(), count:1});
+    selectLine(items.length-1);
+    request.scrollTop = Math.max(0,routeLines.offsetTop + routeLines.offsetHeight - 174);
+  });
+  fleet.addEventListener('change', updateMessage);
+
+  function updateMessage() {
+    const item = currentLine();
+    items[activeLine] = item;
+    const {term,zone} = item;
+    const summary = permitPrices.order(items,fleet.checked);
+    const unit = permitPrices.tariffs[term];
     one('#day-quantity').hidden = term === 'year';
-    for (const field of [trucks, days]) {
+    for (const field of [trucks,days]) {
       one('[data-delta="-1"]',field.parentNode).disabled = quantity(field) <= 1;
       one('[data-delta="1"]',field.parentNode).disabled = quantity(field) >= Number(field.max);
     }
-    const result = permitPrices.quote({zone, period: tripTime, term, days: duration, count});
-    const termName = term === 'year' ? 'до года' : durationText(duration);
-    showSelectedRate(zone,termName,result);
-    const terms = [zones[zone].name, termName, periods[tripTime].message].join(' · ');
-    one('#quote-caption').textContent = terms;
+    const showFleet = fleet.checked || summary.count > 1 || items.length > 1;
+    fleet.parentElement.hidden = !showFleet || summary.count > permitPrices.fleetLimit;
+    const hint = [zones[zone].name,periods[tripTime].message,term === 'year' ? 'Годовой' : 'Разовый'].join(' · ');
+    planRate.textContent = summary.negotiated ? 'Цена по запросу' : money(unit) + ' за авто';
+    planRate.parentElement.title = hint;
+    planRate.parentElement.setAttribute('aria-label',hint + ' · ' + planRate.textContent);
+    planIcon.setAttribute('href', {day:'#sun',night:'#moon',all:'#clock'}[tripTime]);
+    for (const tile of all('[data-rate]')) {
+      if (tile.dataset.rate === term) tile.setAttribute('aria-current','true');
+      else tile.removeAttribute('aria-current');
+    }
     const total = one('#quote-total');
-    if (total.textContent !== money(result.total)) {
-      total.textContent = money(result.total);
-      total.classList.toggle('large-total',result.total >= 10000000);
+    const price = summary.negotiated ? 'Договорная' : money(summary.total);
+    if (total.textContent !== price) {
+      total.textContent = price;
+      total.classList.toggle('negotiated',summary.negotiated);
       if (request.open && !reduceMotion.matches && total.animate) {
-        total.animate([{ transform:'translateY(4px)', opacity:.72 }, {transform:'none',opacity:1}], {duration:230, easing:'ease-out'});
+        total.animate([{ transform:'translateY(4px)',opacity:.68 },{ transform:'none',opacity:1 }],{duration:215,easing:'ease-out'});
       }
     }
-    one('#quote-math').textContent = money(result.unit) + ' за машину × ' + count;
-    const text = 'Здравствуйте! Подскажите стоимость оформления и список документов. ' +
-      'Зона — ' + zones[zone].name + '. Срок — ' + termName + '. ' + periods[tripTime].message +
-      '. Машин — ' + count + '. ' + client + '.';
-    message.textContent = text;
-    whatsapp.href = baseURL + '?text=' + encodeURIComponent(text);
-    if (telegram) one('#tg-request').href = telegram + '?text=' + encodeURIComponent(text);
-    resetCopy();
+    one('#quote-math').textContent = summary.negotiated ? 'Для парка свыше 50 машин' :
+      items.length > 1 ? 'За оформление для ' + summary.count + ' авто' :
+      item.count > 1 ? money(unit) + ' × ' + item.count + ' авто' :
+      term === 'year' ? 'Два разовых в подарок' : 'За оформление на 1 авто';
+    renderRoutes();
+    one('#quote-caption').textContent = directCall ? 'Оставьте телефон, чтобы обсудить поездку с менеджером.' :
+      items.map(permitPrices.routeText).join('\n');
+    const greeting = directCall ? 'Здравствуйте! Нужна консультация по пропуску в Москву.' :
+      'Здравствуйте! Помогите оформить пропуск в Москву.\n' + permitPrices.requestText(selection());
+    whatsapp.href = baseURL + '?text=' + encodeURIComponent(greeting);
   }
+
+  function showStep(step) {
+    const trip = step === 'trip';
+    const contact = step === 'contact';
+    request.dataset.step = step;
+    one('#trip-step').hidden = !trip;
+    one('#lead-done').hidden = trip || contact;
+    one('.quick-channels',request).hidden = !(trip || contact);
+    form.hidden = !contact;
+    one('#quote-panel').hidden = directCall || (!trip && !contact);
+    returnToTrip.hidden = !contact || directCall;
+    one('#attach-route').hidden = !directCall;
+    one('.calc-progress',request).hidden = directCall || (!trip && !contact);
+    heading.textContent = trip ? title : contact ? 'Обратный звонок' : 'Заявка отправлена';
+    leadError.hidden = true;
+    if (request.open) heading.focus({preventScroll:true});
+    request.scrollTop = 0;
+    if (contact) document.dispatchEvent(new Event('callback_open'));
+  }
+  one('#to-callback').addEventListener('click', () => showStep('contact'));
+  function editTrip() {
+    directCall = false;
+    updateMessage();
+    showStep('trip');
+  }
+  returnToTrip.addEventListener('click',editTrip);
+  one('#attach-route').addEventListener('click',editTrip);
+  one('#lead-finish').addEventListener('click',() => request.close());
+  function showQuote(source, zone) {
+    title = ['price','route','fleet'].includes(source) ? 'Расчёт стоимости' : 'Оформить пропуск';
+    if (zoneDialog.open) zoneDialog.close();
+    if (sending) { openDialog(request); return; }
+    directCall = source === 'callback';
+    if (source === 'fleet') fleet.checked = true;
+    pick('zone', zone);
+    if (zone !== routeZone) chooseStop(zone,false);
+    updateMessage();
+    showStep(directCall ? 'contact' : 'trip');
+    openDialog(request);
+  }
+
+  // A phone number only leaves this form when the server is ready to deliver it to MAX.
+  phone.addEventListener('input', () => phone.setCustomValidity(''));
+  firstName.addEventListener('input', () => firstName.setCustomValidity(''));
+  phone.addEventListener('blur', () => {
+    const n = permitPrices.phoneNumber(phone.value);
+    if (n.startsWith('+7')) phone.value = n.replace(/^\+7(\d{3})(\d{3})(\d\d)(\d\d)$/, '+7 ($1) $2-$3-$4');
+  });
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    if (sending) return;
+    const number = permitPrices.phoneNumber(phone.value);
+    phone.setCustomValidity(number ? '' : 'Укажите номер с кодом города или оператора');
+    const name = firstName.value.trim();
+    firstName.setCustomValidity(name && !/^[\p{L}\p{M} .’'-]{1,60}$/u.test(name) ? 'Проверьте, пожалуйста, имя' : '');
+    if (!form.reportValidity() || !consent.checked) return;
+    sending = true;
+    leadError.hidden = true;
+    const lead = {...selection(), phone:number, name, consent:true};
+    const controls = all('input,button',form).concat(returnToTrip);
+    for (const control of controls) control.disabled = true;
+    form.setAttribute('aria-busy','true');
+    one('span',sendLead).textContent = 'Отправляем…';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(),16000);
+    const options = {cache:'no-store', credentials:'omit', redirect:'error', signal:controller.signal};
+    let notice = 'Сейчас заказать звонок не получается. Позвоните или напишите нам напрямую.';
+    try {
+      if (!/^https?:$/.test(location.protocol)) throw new Error();
+      const ready = await fetch(form.action,options);
+      if (!ready.ok || (await ready.json()).ready !== true) throw new Error();
+      const data = JSON.stringify(lead);
+      // Reusing the ID protects a retry after an interrupted response.
+      if (revision?.body !== data) revision = {body:data, id:crypto.randomUUID()};
+      notice = 'Не удалось подтвердить отправку. Попробуйте ещё раз или свяжитесь с нами напрямую.';
+      const res = await fetch(form.action, {...options,method:'POST',
+        headers:{'Content-Type':'application/json','Idempotency-Key':revision.id},body:data});
+      if (res.status === 429) notice = 'Слишком много попыток. Попробуйте позже или позвоните нам.';
+      if (!res.ok || (await res.json()).delivered !== true) throw new Error();
+      document.dispatchEvent(new Event('callback_sent'));
+      phone.value = firstName.value = '';
+      consent.checked = false;
+      revision = null;
+      showStep('done');
+    } catch {
+      leadError.textContent = notice;
+      leadError.hidden = false;
+      document.dispatchEvent(new Event('callback_error'));
+    } finally {
+      clearTimeout(timeout);
+      for (const control of controls) control.disabled = false;
+      form.removeAttribute('aria-busy');
+      one('span',sendLead).textContent = 'Перезвоните мне';
+      sending = false;
+      if (!request.open) revision = null;
+    }
+  });
+  request.addEventListener('close', () => {
+    phone.value = firstName.value = '';
+    phone.setCustomValidity('');
+    firstName.setCustomValidity('');
+    consent.checked = false;
+    revision = null;
+  });
+  const privacy = one('#privacy-dialog');
+  for (const link of all('[data-privacy]')) link.addEventListener('click', () => {
+    const agree = link.dataset.privacy === 'consent';
+    one('#consent-text').hidden = !agree;
+    one('#policy-text').hidden = agree;
+    one('#privacy-title').textContent = agree ? 'Согласие на обработку данных' : 'Политика обработки данных';
+    openDialog(privacy);
+  });
+
+  // An installed phone app can open directly, without the intermediate wa.me page.
+  const waHelp = one('#wa-help');
+  const alternative = one('#wa-fallback');
+  let fallbackTimer;
+  function dismissHelp() {
+    clearTimeout(fallbackTimer);
+    waHelp.hidden = true;
+  }
+  one('button',waHelp).addEventListener('click',dismissHelp);
+  document.addEventListener('visibilitychange',dismissHelp);
+  for (const link of all('a[href^="https://wa.me/"]')) {
+    if (link === alternative) continue;
+    link.addEventListener('click',event => {
+      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      const number = link.pathname.slice(1);
+      const message = new URL(link.href).searchParams.get('text');
+      const params = 'phone=' + number + (message ? '&text=' + encodeURIComponent(message) : '');
+      const native = 'whatsapp://send?' + params;
+      const web = 'https://api.whatsapp.com/send?' + params;
+      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      dismissHelp();
+      const dialog = link.closest('dialog');
+      (dialog || document.body).append(waHelp);
+      alternative.href = mobile ? web : native;
+      alternative.textContent = mobile ? 'Открыть в браузере' : 'Открыть в приложении';
+      alternative.target = mobile ? '_blank' : '_self';
+      fallbackTimer = setTimeout(() => {
+        if (!document.hidden && (!dialog || dialog.open)) {
+          waHelp.hidden = false;
+          fallbackTimer = setTimeout(dismissHelp,14000);
+        }
+      },1500);
+      if (mobile) {
+        event.preventDefault();
+        location.href = native;
+      }
+    });
+  }
+  for (const dialog of all('dialog')) dialog.addEventListener('close',dismissHelp);
+  alternative.addEventListener('click',dismissHelp);
+
   for (const field of [trucks,days]) {
     const commit = () => { field.value = quantity(field); updateMessage(); };
     field.addEventListener('input', () => {
@@ -413,15 +617,6 @@
     if (radio.name === 'client') setApplicant(radio.value);
     updateMessage();
   }));
-  function showQuote(source, zone) {
-    one('#request-title').textContent = ['price','route'].includes(source) ? 'Расчёт стоимости' : 'Оформить пропуск';
-    if (zoneDialog.open) zoneDialog.close();
-    one('.quote-message').open = false;
-    pick('zone', zone);
-    if (zone !== routeZone) chooseStop(zone,false);
-    updateMessage();
-    openDialog(request);
-  }
   // Only the cover button has a departure sequence. The request opens as the truck leaves.
   const launch = one('.truck-button');
   const tractor = one('.tractor',launch);
@@ -543,68 +738,20 @@
       ignite(true);
       return;
     }
+    if (link.dataset.rate) pick('term',link.dataset.rate);
     showQuote(link.dataset.request, link.dataset.request === 'selected' ? selectedZone : routeZone);
   }));
-  const bands = [
-    {days:1,term:'short',title:'1–5 суток'},
-    {days:6,term:'short',title:'6–10 суток'},
-    {days:1,term:'year',title:'до года'}
-  ];
-  for (const [zone, details] of Object.entries(zones)) {
-    const row = priceBody.insertRow();
-    const label = document.createElement('th');
-    label.scope = 'row';
-    label.textContent = details.name;
-    row.dataset.zone = zone;
-    row.append(label);
-    for (const band of bands) {
-      const rate = document.createElement('button');
-      rate.type = 'button';
-      rate.setAttribute('aria-haspopup','dialog');
-      rate.addEventListener('click', () => {
-        pick('term',band.term);
-        if (band.term === 'short' && (quantity(days) <= 5) !== (band.days <= 5)) days.value = band.days;
-        showQuote('price',zone);
-      });
-      row.insertCell().append(rate);
-    }
-  }
   function refreshPrices(period) {
     for (const button of all('[data-rate-light]')) {
       button.setAttribute('aria-pressed',String(button.dataset.rateLight === period));
     }
     one('#rate-basis').textContent = period === 'night'
-      ? 'Ночной пропуск действует с 23:00 до 07:00.'
-      : 'Дневной пропуск действует и ночью. За круглосуточный проезд доплаты нет.';
-    for (const row of priceBody.rows) {
-      const zone = row.dataset.zone;
-      all('button',row).forEach((button,index) => {
-        const {unit} = permitPrices.quote({zone,period,count:1,...bands[index]});
-        button.textContent = money(unit);
-        button.setAttribute('aria-label', [zones[zone].name,bands[index].title,money(unit),'рассчитать'].join(', '));
-      });
-    }
+      ? 'Ночной пропуск действует с 23:00 до 07:00. Если есть дневной, отдельный ночной не нужен.'
+      : 'Дневной пропуск действует и ночью. Отдельный ночной оформлять не нужно.';
   }
   all('[data-rate-light]').forEach(button => button.addEventListener('click', () => setTime(button.dataset.rateLight)));
   pick('zone',routeZone);
   setTime(tripTime);
-  copy.addEventListener('click', async () => {
-    resetCopy();
-    try {
-      await navigator.clipboard.writeText(message.textContent);
-      one('use', copy).setAttribute('href', '#tick');
-      copyStatus.textContent = 'Скопировано';
-    } catch {
-      one('.quote-message').open = true;
-      const range = document.createRange();
-      range.selectNodeContents(message);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      copyStatus.textContent = 'Текст выделен';
-    }
-    copiedTimeout = setTimeout(resetCopy, 3000);
-  });
 
   // Personalised list. Only the visible items are included in the copied text.
   const applicants = all('[data-applicant]');
@@ -643,6 +790,7 @@
     button.addEventListener('click', () => {
       setApplicant(button.dataset.applicant);
       pick('client',applicant);
+      updateMessage();
     });
   }
   for (const input of [...checkBoxes,...circumstances]) input.addEventListener('change',refreshChecklist);
@@ -677,7 +825,6 @@
     const detail = byPlate ? 'по госномеру машины' : 'по серии и номеру';
     checkLink.href = checkBase + '?text=' + encodeURIComponent('Здравствуйте! Помогите проверить грузовой пропуск ' +
       detail + '. Действует ли он, для какой зоны и до какой даты?');
-    if (telegram) one('#tg-check').href = telegram + checkLink.search;
   }
   all('[data-mode]').forEach(tab => tab.addEventListener('click', () => showCheckMode(tab.dataset.mode)));
   all('[data-check]').forEach(button => button.addEventListener('click', event => {

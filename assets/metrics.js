@@ -39,18 +39,20 @@
     const targets = [
       ['a[href^="tel:"]','phone_click'],
       ['a[href^="https://wa.me/"]','whatsapp_click'],
-      ['[data-telegram]','telegram_click'],
+      ['[data-max]','max_click'],
       ['a[href="https://transport.mos.ru/gruzoviki/reestr"]:not([data-check])','registry_open'],
       ['#rnis-portal','rnis_open'],
       ['.directions','office_route'],
-      ['#copy-list','docs_copy_click'],
-      ['#copy','request_copy_click']
+      ['#copy-list','docs_copy_click']
     ];
+    for (const name of ['callback_open','callback_sent','callback_error']) {
+      document.addEventListener(name, () => goal(name));
+    }
     document.addEventListener('click', event => {
       if (event.defaultPrevented) return;
       const hit = targets.find(([selector]) => event.target.closest(selector));
       if (hit) goal(hit[1]);
-    });
+    }, true);
     for (const [selector, event] of [['#request-dialog','quote_open'],['#check-dialog','check_open']]) {
       const dialog = get(selector);
       new MutationObserver(() => { if (dialog.open) goal(event); })
