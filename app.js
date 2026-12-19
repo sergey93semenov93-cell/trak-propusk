@@ -32,7 +32,7 @@
     one('.shift-range').textContent = value === 'all' ? 'Круглосуточно' : periods[value].range;
     one('#request-hours').textContent = periods[value].range;
     refreshPrices(lighting);
-    if (request.open) updateMessage();
+    updateMessage();
   }
   shift.hidden = false;
   timeButtons.forEach(button => button.addEventListener('click', () => setTime(button.dataset.lightChoice)));
@@ -54,42 +54,60 @@
   const entryZone = new URLSearchParams(location.search).get('zone')?.toLowerCase();
   let routeZone = Object.hasOwn(zones, entryZone) ? entryZone : 'mkad';
 
-  let heroFrame = 0;
-  let lastTime = 0;
-  let travel = 0;
-  let destination = 0;
-  function moveTruck(now) {
-    const dt = lastTime ? Math.min(60, now - lastTime) : 16;
-    lastTime = now;
-    travel += (destination - travel) * (1 - Math.exp(-dt / 85));
-    if (Math.abs(travel - destination) < .0004 || reduceMotion.matches) travel = destination;
-    scene.style.setProperty('--road-progress', travel.toFixed(5));
-    heroFrame = travel !== destination ? requestAnimationFrame(moveTruck) : 0;
-    if (!heroFrame) lastTime = 0;
-  }
-  function updateHeader() {
-    header.classList.toggle('scrolled', window.scrollY > 26);
-    const progress = window.scrollY / Math.max(1, html.scrollHeight - window.innerHeight);
-    header.style.setProperty('--read', Math.min(1, Math.max(0, progress)).toFixed(4));
-    const height = hero.offsetHeight;
-    const passed = window.scrollY >= height;
-    hero.classList.toggle('passed', passed);
-    const progressOnRoad = Math.min(1, Math.max(0, window.scrollY / (height * .61)));
-    destination = reduceMotion.matches ? 0 : progressOnRoad * (.65 + .35 * progressOnRoad);
-    if (travel !== destination && (passed || reduceMotion.matches)) {
-      travel = destination;
-      scene.style.setProperty('--road-progress', String(travel));
-    }
-    if (!heroFrame && travel !== destination) moveTruck(performance.now());
-  }
-  updateHeader();
+  // Link the truck directly to viewport scrolling. The fallback changes just one
+  // composited transform, with the same travel and no trailing easing loop.
+  const lorry = one('.drive');
+  const nativeScroll = CSS.supports('animation-timeline: scroll(root block)') &&
+    CSS.supports('animation-range: 0px 10px');
+  let heroHeight, roadLength, roadX, roadY;
   let scheduled = 0;
-  const scheduleHeader = () => {
-    if (!scheduled) scheduled = requestAnimationFrame(() => { scheduled = 0; updateHeader(); });
-  };
-  window.addEventListener('scroll', scheduleHeader, { passive: true });
-  window.addEventListener('resize', scheduleHeader, { passive: true });
-  reduceMotion.addEventListener('change', scheduleHeader);
+  let previousOffset = null;
+  let previousTravel = -1;
+  function updateHeader() {
+    scheduled = 0;
+    const offset = Math.max(0, window.scrollY);
+    if (offset === previousOffset) return;
+    if (!nativeScroll) {
+      const progress = offset / Math.max(1, html.scrollHeight - window.innerHeight);
+      const travel = reduceMotion.matches ? 0 : Math.min(1, offset / roadLength);
+      header.style.setProperty('--read', Math.min(1, progress).toFixed(4));
+      if (travel !== previousTravel) {
+        lorry.style.transform = 'translate3d(' + (roadX * travel) + '%,' + (roadY * travel) + '%,0)';
+        previousTravel = travel;
+      }
+    }
+    if (previousOffset === null || (offset > 26) !== (previousOffset > 26)) header.classList.toggle('scrolled', offset > 26);
+    if (previousOffset === null || (offset >= heroHeight) !== (previousOffset >= heroHeight)) hero.classList.toggle('passed', offset >= heroHeight);
+    previousOffset = offset;
+  }
+  function measureRoad() {
+    heroHeight = hero.offsetHeight;
+    const compact = window.matchMedia('(max-width: 760px)').matches;
+    roadLength = Math.round(heroHeight * (compact ? .72 : .64));
+    // Stop when the left border of the visible road has passed the last wheel.
+    const extraWidth = lorry.offsetWidth - scene.clientWidth;
+    const crop = extraWidth * parseFloat(getComputedStyle(scene).getPropertyValue('--fit-x')) / 100;
+    roadX = -102 + crop / lorry.offsetWidth * 100;
+    roadY = -roadX * .118;
+    if (nativeScroll) {
+      lorry.style.setProperty('--trip-end', roadLength + 'px');
+      lorry.style.setProperty('--trip-x', roadX + '%');
+      lorry.style.setProperty('--trip-y', roadY + '%');
+    }
+    previousOffset = null;
+    previousTravel = -1;
+    updateHeader();
+  }
+  measureRoad();
+  if ('ResizeObserver' in window) {
+    const roadSize = new ResizeObserver(measureRoad);
+    roadSize.observe(hero);
+    roadSize.observe(scene);
+  } else window.addEventListener('resize', measureRoad, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (!scheduled) scheduled = requestAnimationFrame(updateHeader);
+  }, { passive: true });
+  reduceMotion.addEventListener('change', measureRoad);
 
   // Reveal sections once. The entire page remains readable without animation support.
   if ('IntersectionObserver' in window && !reduceMotion.matches) {
@@ -115,13 +133,14 @@
       one('.risk').classList.toggle('exposed', entry.isIntersecting);
     }, { rootMargin: '64px 0px' });
     lens.observe(one('.risk'));
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    {
       const card = one('.risk');
       const gloss = one('.risk-gloss', card);
       let pointerFrame = 0;
-      card.addEventListener('pointermove', ({clientX,clientY}) => {
-        cancelAnimationFrame(pointerFrame);
+      function aim({clientX,clientY}) {
+        if (pointerFrame || reduceMotion.matches) return;
         pointerFrame = requestAnimationFrame(() => {
+          pointerFrame = 0;
           const box = card.getBoundingClientRect();
           const x = (clientX - box.left) / box.width - .5;
           const y = (clientY - box.top) / box.height - .5;
@@ -130,7 +149,9 @@
           camera.style.setProperty('--glint-x', (x * 235).toFixed(1) + '%');
           camera.style.setProperty('--glint-y', (y * 280).toFixed(1) + '%');
         });
-      }, {passive: true});
+      }
+      card.addEventListener('pointermove',aim,{passive:true});
+      card.addEventListener('pointerdown',aim,{passive:true});
     }
   }
 
@@ -218,116 +239,73 @@
     openDialog(zoneDialog);
   }));
 
-  // A small box truck on the same oblique ground plane as the city model.
-  // The driving direction is the tangent of the selected road, in world space.
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const van = one('#route-truck');
-  const elevation = .68;
-  function face(fill, stroke = 'none') {
-    const node = document.createElementNS(svgNS,'path');
-    node.setAttribute('fill',fill);
-    node.setAttribute('stroke',stroke);
-    node.setAttribute('stroke-width','1.6');
-    node.setAttribute('stroke-linejoin','round');
-    van.append(node);
-    return node;
-  }
-  const shade = face('#051b3370');
-  shade.setAttribute('filter','url(#road-shadow)');
-  const chassis = face('#132a43');
-  const tires = [-35, -21, 33].map(() => [face('#071329'),face('#94acba'),face('#172d43')]);
-  const sides = [face('url(#van-metal)','#668292'),face('#809bad','#667d92'),face('#fff','#b7ccda')];
-  const livery = face('#008984');
-  const cab = [face('#12c3b6','#045458'),face('#00918e','#00434d'),face('#8affed','#0b918b')];
-  const windowSide = face('url(#van-glass)');
-  const windowFront = face('url(#van-glass)');
-  const headlight = face('#fffde4');
-  const tail = face('#ff6251');
-  const roof = face('#eafffa');
-  function positionTruck(track, distance) {
+  // Steer along the chord between the axles, smoothing out short bends. Delay
+  // creating the mesh until the planner approaches the viewport.
+  const city = one('.city');
+  const model = one('#route-truck');
+  const vehicleShade = one('#route-shadow');
+  let drawTractor;
+  function positionTruck(track,distance) {
+    if (!drawTractor) {
+      if (city.clientWidth < 480) model.width = model.height = 256;
+      drawTractor = roadTractor.mount(model,vehicleShade);
+    }
     const point = track.getPointAtLength(distance);
-    const next = track.getPointAtLength(distance + 2);
-    const previous = track.getPointAtLength(Math.max(0,distance - 2));
-    const yaw = Math.atan2((next.y - previous.y) / elevation, next.x - previous.x);
-    const dx = Math.cos(yaw);
-    const dy = Math.sin(yaw);
-    const side = dx > 0 ? 1 : -1;
-    const front = dy > 0 ? 1 : -1;
-    van.setAttribute('transform','translate(' + point.x + ',' + point.y + ')');
-    function project([x,y,z]) {
-      return (x*dx - y*dy).toFixed(2) + ',' + ((x*dy + y*dx)*elevation - z*.8).toFixed(2);
-    }
-    function polygon(node, points) {
-      node.setAttribute('d','M' + points.map(project).join('L') + 'Z');
-    }
-    function box(nodes, start, end, r, base, height) {
-      const v = side*r;
-      const u = front > 0 ? end : start;
-      polygon(nodes[0],[[start,v,base],[end,v,base],[end,v,height],[start,v,height]]);
-      polygon(nodes[1],[[u,-r,base],[u,r,base],[u,r,height],[u,-r,height]]);
-      polygon(nodes[2],[[start,-r,height],[end,-r,height],[end,r,height],[start,r,height]]);
-    }
-    polygon(shade,[[-56,-22,0],[56,-22,0],[59,27,0],[-52,27,0]]);
-    polygon(chassis,[[-50,21,6],[51,21,6],[51,19,14],[-50,19,14]]);
-    [-35,-21,33].forEach((axle,n) => {
-      [7.6,4.3,1.9].forEach((r,j) => {
-        polygon(tires[n][j],Array.from({ length: 14 }, (_,i) => {
-          const t = i * Math.PI / 7;
-          return [axle + r*Math.cos(t),side*20,8 + r*Math.sin(t)];
-        }));
-      });
-    });
-    box(sides,-52,17,21,13,53);
-    polygon(livery,[[-51,side*21,17],[16,side*21,17],[16,side*21,23],[-51,side*21,23]]);
-    box(cab,20,50,20,13,42);
-    polygon(windowSide,[[29,side*20,38],[48,side*20,38],[48,side*20,26],[31,side*20,27]]);
-    polygon(windowFront,[[50,-18,39],[50,18,39],[50,18,25],[50,-18,25]]);
-    polygon(headlight,[[50,9,16],[50,18,16],[50,18,20],[50,9,20]]);
-    polygon(tail,[[-52,10,15],[-52,19,15],[-52,19,19],[-52,10,19]]);
-    windowFront.style.display = headlight.style.display = front > 0 ? '' : 'none';
-    tail.style.display = front < 0 ? '' : 'none';
-    polygon(roof,[[22,-16,43],[46,-16,43],[46,16,43],[22,16,43]]);
+    const front = track.getPointAtLength(distance + 39);
+    const rear = track.getPointAtLength(Math.max(0,distance - 39));
+    const yaw = Math.atan2((front.y-rear.y) / roadTractor.tilt, front.x-rear.x);
+    drawTractor(point.x,point.y,yaw);
   }
-
   let driveFrame = 0;
-  let entered = false;
+  const observeCity = 'IntersectionObserver' in window;
+  let cityVisible = !observeCity;
+  let entered = !observeCity;
   const travelled = one('.route-fill');
   function drive(key, animate) {
     cancelAnimationFrame(driveFrame);
+    city.classList.add('placed');
+    city.classList.toggle('travelling', animate && !reduceMotion.matches);
     const path = one('#drive-' + key);
     const length = path.getTotalLength();
     all('#guide-lines use').forEach(line => line.setAttribute('href','#drive-' + key));
     travelled.setAttribute('stroke-dasharray', length + ' ' + length);
     const start = performance.now();
-    const duration = Math.max(1300,Math.min(2180,length*2.7));
+    const duration = Math.max(1750,Math.min(2650,length*3.1));
     function paint(now) {
       const time = animate && !reduceMotion.matches ? Math.max(0, Math.min(1, (now-start)/duration)) : 1;
       const fraction = time * time * (3 - 2 * time);
-      const distance = 40 + (length-60)*fraction;
-      travelled.setAttribute('stroke-dashoffset', length - distance - 20);
+      const distance = 70 + (length-110)*fraction;
+      travelled.setAttribute('stroke-dashoffset', length - distance - 40);
       positionTruck(path, distance);
       if (time < 1) driveFrame = requestAnimationFrame(paint);
+      else city.classList.remove('travelling');
     }
     paint(start);
   }
   chooseStop(routeZone, false);
-  if ('IntersectionObserver' in window) {
-    const arrival = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      arrival.disconnect();
-      if (!entered) drive(routeZone,true);
-      entered = true;
-    }, {threshold: .4});
+  if (observeCity) {
+    const arrival = new IntersectionObserver(([entry]) => {
+      cityVisible = entry.isIntersecting && entry.intersectionRatio >= .32;
+      if (!entry.isIntersecting) {
+        cancelAnimationFrame(driveFrame);
+        city.classList.remove('travelling', 'placed');
+        entered = false;
+      } else if (!entered && cityVisible) {
+        entered = true;
+        drive(routeZone,true);
+      }
+    }, {threshold: [0,.32]});
     arrival.observe(one('.city-view'));
   }
 
   function chooseStop(key, userChoice = true) {
     routeZone = key;
     if (userChoice) {
-      entered = true;
+      entered = entered || cityVisible;
       one('input[name=zone][value="' + key + '"]', request).checked = true;
+      updateMessage();
     }
-    drive(key, userChoice);
+    if (entered) drive(key, userChoice);
     planner.dataset.place = key;
     one('#plan-answer').textContent = 'Пропуск ' + zones[key].name;
     all('[data-stop], [data-place-choice]',planner).forEach(item => {
@@ -362,6 +340,22 @@
   const checked = name => one('input[name="' + name + '"]:checked', request).value;
   const pick = (name, value) => { one('input[name="' + name + '"][value="' + value + '"]', request).checked = true; };
   const durationText = n => n === 1 ? '1 день' : n < 5 ? n + ' дня' : n + ' дней';
+  const planRate = one('#plan-rate');
+  const planIcon = one('.plan-unit use');
+  function showSelectedRate(zone, termName, result) {
+    const value = money(result.unit) + ' за авто';
+    planRate.textContent = value;
+    const hint = periods[tripTime].message + ' · ' + termName + ' · ' + value;
+    planRate.parentElement.title = hint;
+    planRate.parentElement.setAttribute('aria-label',hint);
+    planIcon.setAttribute('href', {day:'#sun',night:'#moon',all:'#clock'}[tripTime]);
+    const active = one('tr[data-zone="' + zone + '"]',priceBody).cells[result.column + 1].querySelector('button');
+    const previous = one('[aria-current]',priceBody);
+    if (previous !== active) {
+      previous?.removeAttribute('aria-current');
+      active.setAttribute('aria-current','true');
+    }
+  }
   let copiedTimeout;
   function resetCopy() {
     clearTimeout(copiedTimeout);
@@ -381,6 +375,7 @@
     }
     const result = permitPrices.quote({zone, period: tripTime, term, days: duration, count});
     const termName = term === 'year' ? 'до года' : durationText(duration);
+    showSelectedRate(zone,termName,result);
     const terms = [zones[zone].name, termName, periods[tripTime].message].join(' · ');
     one('#quote-caption').textContent = terms;
     const total = one('#quote-total');
@@ -421,6 +416,7 @@
   function showQuote(source, zone) {
     one('#request-title').textContent = ['price','route'].includes(source) ? 'Расчёт стоимости' : 'Оформить пропуск';
     if (zoneDialog.open) zoneDialog.close();
+    one('.quote-message').open = false;
     pick('zone', zone);
     if (zone !== routeZone) chooseStop(zone,false);
     updateMessage();
@@ -429,9 +425,83 @@
   // Only the cover button has a departure sequence. The request opens as the truck leaves.
   const launch = one('.truck-button');
   const tractor = one('.tractor',launch);
+  let ignition;
+  function ignite(fast=false) {
+    if (reduceMotion.matches) return;
+    ignition ??= createIgnition(one('.jet',launch),tractor);
+    ignition.start(fast);
+  }
+
+  // Give touch screens a short equivalent of hover. Group effects start in
+  // reading order. Scrolling and activation keep their normal browser behavior.
+  const touchLayout = matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
+  const scenes = all('.truck-button, .pass-card, .fact, .risk, .work-photo, .rnis-art');
+  const cues = new Map();
+  function clearCue(element) {
+    clearTimeout(cues.get(element));
+    cues.delete(element);
+    element.classList.remove('motion-cue');
+  }
+  function playCue(element, delay=0, repeat=false) {
+    if (reduceMotion.matches || element.classList.contains('running')) return;
+    if (cues.has(element) && !repeat) return;
+    clearTimeout(cues.get(element));
+    const show = () => {
+      if (repeat && element.classList.contains('motion-cue') && element.matches('.fact')) {
+        element.getAnimations?.({subtree:true}).forEach(animation=>{
+          if (animation.animationName) animation.currentTime=0;
+        });
+      }
+      element.classList.add('motion-cue');
+      if (element === launch) ignite();
+      const duration=element.matches('.rnis-art') ? 2900 : element.matches('.fact') ? 1560 : 1350;
+      cues.set(element,setTimeout(()=>clearCue(element),duration));
+    };
+    if (delay) cues.set(element,setTimeout(show,delay));
+    else show();
+  }
+  let cuesInView;
+  function watchCues() {
+    cuesInView?.disconnect();
+    scenes.forEach(clearCue);
+    if (!touchLayout.matches || reduceMotion.matches || !('IntersectionObserver' in window)) return;
+    const active=new Set();
+    const nextStart={fact:0,zone:0};
+    cuesInView=new IntersectionObserver(entries=>{
+      const now=performance.now();
+      for (const {target,isIntersecting,intersectionRatio} of entries) {
+        if (!isIntersecting) {
+          active.delete(target);
+          clearCue(target);
+        } else if (intersectionRatio>=.46 && !active.has(target)) {
+          active.add(target);
+          // Two rows can enter on adjacent frames. Keep one schedule per group.
+          const group=target.matches('.fact') ? 'fact' : target.matches('.pass-card') ? 'zone' : '';
+          const start=group ? Math.max(now,nextStart[group]) : now;
+          if (group) nextStart[group]=start+(group==='fact' ? 175 : 210);
+          playCue(target,start-now);
+        }
+      }
+    }, {rootMargin:'-40px 0px -64px', threshold:[0,.46]});
+    scenes.forEach(scene=>cuesInView.observe(scene));
+  }
+  for (const element of scenes) {
+    element.addEventListener('pointerenter',event=>{
+      if (event.pointerType==='mouse' && element.matches('.fact, .truck-button')) playCue(element,0,true);
+    });
+    element.addEventListener('pointerdown',event=>{
+      if (event.pointerType!=='mouse' && element!==launch) playCue(element,0,true);
+    }, {passive:true});
+  }
+  launch.addEventListener('focus',()=>{ if (launch.matches(':focus-visible')) playCue(launch); });
+  touchLayout.addEventListener('change',watchCues);
+  reduceMotion.addEventListener('change',watchCues);
+  watchCues();
+
   let launchTimeout;
   function cancelLaunch() {
     clearTimeout(launchTimeout);
+    ignition?.stop();
     launch.classList.remove('running');
     launch.removeAttribute('aria-busy');
   }
@@ -443,6 +513,12 @@
     request.classList.add('from-hero');
     showQuote('', routeZone);
   }
+  reduceMotion.addEventListener('change',()=>{
+    if (reduceMotion.matches) {
+      ignition?.stop();
+      finishLaunch();
+    }
+  });
   request.addEventListener('close', () => {
     launch.classList.remove('departed');
     request.classList.remove('from-hero');
@@ -460,9 +536,11 @@
     event.preventDefault();
     if (link === launch && !reduceMotion.matches) {
       if (launch.classList.contains('running')) return;
+      clearCue(launch);
       launch.classList.add('running');
       launch.setAttribute('aria-busy','true');
-      launchTimeout = setTimeout(finishLaunch, 960);
+      launchTimeout = setTimeout(finishLaunch, 1210);
+      ignite(true);
       return;
     }
     showQuote(link.dataset.request, link.dataset.request === 'selected' ? selectedZone : routeZone);
@@ -508,6 +586,7 @@
     }
   }
   all('[data-rate-light]').forEach(button => button.addEventListener('click', () => setTime(button.dataset.rateLight)));
+  pick('zone',routeZone);
   setTime(tripTime);
   copy.addEventListener('click', async () => {
     resetCopy();

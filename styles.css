@@ -180,39 +180,45 @@ h2 { font-size: clamp(42px,4.1vw,68px); font-weight: 650; letter-spacing: -.054e
   transition: opacity .9s;
 }
 .hero[data-light="day"] .hero-scene::before { opacity: 1 }
-.city-plate, .light-trails, .lane-dashes, .truck-skin {
+#skyline, #skyline img, .city-plate, .light-trails, .lane-dashes {
   position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none;
 }
 .night-view { transition: opacity .94s var(--ease) }
 [data-light="day"] .night-view { opacity: 0 }
-.light-trails, .lane-dashes { fill: none; stroke-linecap: round; mix-blend-mode: screen }
-.light-trails { stroke: #68efff; stroke-width: 5 }
-.light-trails path { stroke-dasharray: 20 61; filter: drop-shadow(0 0 5px #21dcff); opacity: .8 }
-.light-trails path:nth-child(2) { stroke: #cbfcff; stroke-dasharray: 11 39; stroke-width: 4 }
-.light-trails path:nth-child(3) { stroke-width: 3; opacity: .38 }
-.light-trails path:nth-child(4) { stroke-width: 8; opacity: .87 }
-.light-trails path:nth-child(5) { stroke-width: 4; stroke: #ffe3b2; opacity: .48 }
-.lane-dashes { stroke: #6deafe; stroke-width: 7; opacity: .92 }
-.lane-dashes path { stroke-dasharray: 19 43; filter: drop-shadow(0 0 8px #2ce3ff) }
-.lane-dashes path:nth-child(2) { stroke: white; stroke-dasharray: 13 33; stroke-width: 13; opacity: .74; filter: none }
-.lane-dashes path:nth-child(3) { stroke: #efffff; stroke-width: 2; stroke-dasharray: 13 34 }
-[data-light="day"] .light-trails { opacity: .52 }
-[data-light="day"] .lane-dashes { opacity: .68 }
+/* Keep each moving streak on a thin strip. No SVG dash repaint or blur per frame. */
+.light-trails, .lane-dashes { overflow: hidden; color: #76f1ff; transition: opacity .65s }
+.light-trails i, .lane-dashes i {
+  position: absolute; right: 0; top: 71%; width: 105%; height: .53%;
+  transform: rotate(var(--angle,0deg)); transform-origin: right center;
+}
+.light-trails i::before, .lane-dashes i::before {
+  content: ""; display: block; position: absolute; width: 200%; left: -100%; top: -145%; height: 390%;
+  background: radial-gradient(ellipse 29% 15% at 50% 50%, #fff, currentColor 77%, transparent),
+    radial-gradient(ellipse 31% 49% at 50% 50%, currentColor 1%, transparent);
+  background-size: 50% 100%; opacity: var(--alpha,.8);
+}
+.light-trails i:nth-child(1) { --duration: 1.53s; --delay: -.27s }
+.light-trails i:nth-child(2) { top: 75.6%; --angle: -2.6deg; color: #d3ffff; --duration: 1.32s; --delay: -.94s; --alpha: .6 }
+.light-trails i:nth-child(3) { top: 74.4%; height: .36%; --angle: -1.6deg; --duration: 1.22s; --delay: -.56s; --alpha: .57 }
+.light-trails i:nth-child(4) { top: 79.6%; height: .96%; --angle: -10.8deg; --duration: 1.18s; --delay: -.63s }
+.light-trails i:nth-child(5) { top: 76%; height: .46%; --angle: -4.9deg; color: #ffe3b2; --duration: 1.41s; --delay: -1.17s; --alpha: .56 }
+.lane-dashes i { top: 81%; height: 1%; --angle: -8.1deg; --duration: 1.12s; --delay: -.4s }
+.lane-dashes i:nth-child(2) { top: 85%; height: 1.18%; --angle: -15.85deg; --duration: 1.28s; --delay: -.21s }
+.lane-dashes i:nth-child(2)::before {
+  top: 0; height: 100%; background: linear-gradient(90deg, transparent 30%, #e1faffc4 31% 53%, transparent 54%) 0 0/25% 100%;
+}
+.lane-dashes i:nth-child(3) { top: 79.4%; height: .34%; --angle: -7.7deg; color: #efffff; --duration: .91s; --delay: -.16s }
+[data-light="day"] .light-trails { opacity: .46 }
+[data-light="day"] .lane-dashes { opacity: .56 }
 @media (prefers-reduced-motion: no-preference) {
   .beacon-a, .beacon-b { animation: tower-light 2.4s ease-in-out infinite }
   .beacon-b { animation-delay: -1.32s }
   .floor-a, .floor-b { animation: office-light 6s ease-in-out infinite }
   .floor-b { animation-delay: -2.13s; animation-duration: 7s }
-  .light-trails path, .lane-dashes path { animation: traffic 1.65s linear infinite }
-  .light-trails path:nth-child(2) { animation-duration: 1.36s; animation-delay: -.64s; --distance: -100 }
-  .light-trails path:nth-child(3) { animation-duration: 1.29s; animation-delay: -.77s }
-  .light-trails path:nth-child(4) { animation-duration: 1.12s; animation-delay: -.25s }
-  .light-trails path:nth-child(5) { animation-duration: 1.38s; animation-delay: -1.17s }
-  .lane-dashes path:first-child { animation-duration: 1.08s; animation-delay: -.72s; --distance: -62 }
-  .lane-dashes path:nth-child(2) { animation-duration: 1.28s; animation-delay: -.22s; --distance: -46 }
-  .lane-dashes path:nth-child(3) { animation-duration: .84s; animation-delay: -.06s; --distance: -47 }
+  .light-trails i::before, .lane-dashes i::before { animation: traffic var(--duration) linear var(--delay) infinite }
+  .hero.passed i::before { animation-play-state: paused }
 }
-@keyframes traffic { to { stroke-dashoffset: var(--distance,-81) } }
+@keyframes traffic { to { transform: translate3d(50%,0,0) } }
 @keyframes tower-light { 0%,46%,100% { opacity: .38 } 13%,24% { opacity: 1 } }
 @keyframes office-light { 0%,17%,95%,100% { opacity: .52 } 35%,60% { opacity: 1 } }
 .hero-scene::after {
@@ -406,15 +412,16 @@ h1 span:last-child { color: var(--accent) }
   transform: skewX(-19deg);
 }
 .exposed .risk-gloss::before { animation: traffic-reflection 4.8s linear infinite }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .risk-gloss::after {
     content: ""; position: absolute; top: 0; left: 0; width: clamp(320px,40%,630px); aspect-ratio: 1;
     background: radial-gradient(closest-side, #ffd59955, #ff803831 29%, transparent 92%);
-    transform: translate3d(calc(var(--spot-x,0px) - 50%),calc(var(--spot-y,0px) - 50%),0);
+    transform: translate3d(calc(var(--spot-x,47%) - 50%),calc(var(--spot-y,45%) - 50%),0);
     opacity: 0; transition: opacity .32s ease, transform .14s ease-out;
   }
-  .risk:hover .risk-gloss::after { opacity: 1 }
+  .risk.motion-cue .risk-gloss::after { opacity: 1 }
 }
+@media (hover: hover) { .risk:hover .risk-gloss::after { opacity: 1 } }
 .camera-shot span { position: absolute; pointer-events: none }
 .lens-light,.sensor-light,.lens-flare,.lens-halo,.camera-shot::after {
   translate: -50% -50%; mix-blend-mode: screen;
@@ -437,14 +444,15 @@ h1 span:last-child { color: var(--accent) }
 .exposed .lens-light,.exposed .lens-flare { animation: exposure 4.2s ease-in-out infinite }
 .exposed .lens-halo { animation: lens-ring 4.2s ease-out infinite }
 .exposed .sensor-light,.exposed .section-label i { animation: infrared 2.1s ease-in-out infinite }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .camera-shot::after {
     content: ""; position: absolute; width: 5%; opacity: 0;
     transform: translate(var(--glint-x, 0),var(--glint-y, 0));
     transition: opacity .38s, transform .2s ease-out;
   }
-  .risk:hover .camera-shot::after { opacity: .9 }
+  .risk.motion-cue .camera-shot::after { opacity: .9 }
 }
+@media (hover: hover) { .risk:hover .camera-shot::after { opacity: .9 } }
 @keyframes focus-camera {
   0%,100% { opacity: .82; transform: scale(1.04) }
   21%,57% { opacity: 1; transform: scale(.96); color: #ffe96b }
@@ -586,6 +594,8 @@ h1 span:last-child { color: var(--accent) }
   align-items: center;
 }
 .plan-result strong { display: block; font-size: clamp(22px,1.72vw,28px); letter-spacing: -.047em; line-height: 1.2; color: var(--zone-ink); font-weight: 640 }
+.plan-unit { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--body); font-size: clamp(14px,1.06vw,17px); letter-spacing: -.02em }
+.plan-unit .icon { width: 1.12em; height: 1.12em; color: var(--zone-ink) }
 .plan-result .button { padding-inline: clamp(16px,1.6vw,27px); gap: 10px; font-size: clamp(15px,1.12vw,18px) }
 .city-view {
   grid-area: 1/2/4/3;
@@ -621,6 +631,12 @@ h1 span:last-child { color: var(--accent) }
 }
 .city img { width: 100%; height: auto }
 .roads { color: var(--signal); overflow: visible }
+.city:not(.placed) .roads { visibility: hidden }
+#route-truck {
+  position: absolute; top: 0; left: 0; display: block; width: 19.1388%; height: auto;
+  pointer-events: none; transform-origin: 50% 62.5%;
+}
+.city.travelling #route-truck { will-change: transform }
 #guide-lines { fill: none; stroke-linecap: round; stroke-linejoin: round }
 .route-base { stroke: #fff; stroke-width: 30; opacity: .8 }
 .route-ahead, .route-fill { stroke: currentColor; stroke-width: 23 }
@@ -656,11 +672,12 @@ h1 span:last-child { color: var(--accent) }
   transform: translateX(-50%) rotate(45deg);
   border-radius: 2px;
 }
-[data-place-choice="mkad"] { left: 82.4%; top: 81.9% }
-[data-place-choice="ttk"] { left: 76.6%; top: 58.8% }
-[data-place-choice="sk"] { left: 49%; top: 63.5% }
+[data-place-choice="mkad"] { left: 82.4%; top: 86.8% }
+[data-place-choice="ttk"] { left: 76.6%; top: 63.2% }
+[data-place-choice="sk"] { left: 49%; top: 64.7% }
 /* Clear the road as the truck passes the centre label. */
-.planner[data-place="ttk"] [data-place-choice="sk"] { top: calc(63.5% - clamp(12px,60px - 8%,37px)) }
+.planner[data-place="ttk"] .travelling + .city-labels [data-place-choice="sk"] { top: calc(60% - clamp(17px,65px - 7%,46px)) }
+.planner[data-place="mkad"] [data-place-choice="ttk"] { top: 57.8% }
 .city-labels button[aria-pressed="true"] { color: white; background: var(--zone-ink) }
 .planner:not(.ready) .plan-pick, .planner:not(.ready) .plan-result, .planner:not(.ready) .city-labels { display: none }
 @media (hover: hover) {
@@ -668,32 +685,125 @@ h1 span:last-child { color: var(--accent) }
   .plan-pick button[aria-pressed="false"]:hover { transform: translateX(4px); border-color: #889caf }
 }
 
-/* Four figures, laid out on the same baseline as the three zone cards. */
-.facts { display: grid; grid-template-columns: 1fr 1fr .86fr 1.31fr; margin-top: clamp(42px,4vw,70px) }
-.fact { display: flex; flex-direction: column; justify-content: center; padding-inline: clamp(18px,2.4vw,44px); border-left: 1px solid #d5dde5 }
-.fact:first-child { border: 0; padding-left: 1% }
-.fact strong { font-size: clamp(33px,3vw,54px); line-height: 1.1; font-weight: 665; letter-spacing: -.055em; white-space: nowrap }
+/* Four benefits share a single, perforated permit. */
+.facts {
+  --slot: clamp(8px,.7vw,12px);
+  --line: #c1d9e0;
+  display: grid; grid-template-columns: 1.07fr 1fr .85fr 1.19fr;
+  margin-top: clamp(24px,2.4vw,40px); overflow: hidden;
+  border-radius: clamp(18px,1.55vw,26px);
+  background: linear-gradient(112deg,#f9ffff,#fff 40%,#fff 74%,#f2fcfc);
+  box-shadow: inset 0 0 0 1px #0e52660c, 0 8px 26px #17345108;
+}
+.fact {
+  position: relative; min-width: 0;
+  padding: clamp(22px,2.15vw,36px) clamp(18px,2.14vw,38px);
+  background: radial-gradient(ellipse at 10% 12%,#35e2cf0a,transparent 58%);
+}
+.facts::before, .fact + .fact::before {
+  content: ""; position: absolute; left: calc(-1 * var(--slot)); width: calc(2 * var(--slot) + 1px);
+  inset-block: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at center top, var(--fog) var(--slot), #d5e5ea calc(var(--slot) + .5px),transparent calc(var(--slot) + 1.25px)),
+    radial-gradient(circle at center bottom,var(--fog) var(--slot), #d5e5ea calc(var(--slot) + .5px),transparent calc(var(--slot) + 1.25px)),
+    repeating-linear-gradient(var(--line) 0 4px,transparent 4px 9px) center / 1px calc(100% - 38px) no-repeat;
+}
+.facts::before { display: none }
+.fact-title { display: flex; align-items: center; gap: clamp(9px,.9vw,16px) }
+.fact-mark {
+  color: #007f7c; width: clamp(35px,3.4vw,56px); height: auto; aspect-ratio: 1;
+  stroke-width: 2; overflow: visible;
+}
+.fact strong { font-size: clamp(28px,2.78vw,46px); line-height: 1.06; font-weight: 685; letter-spacing: -.055em; white-space: nowrap }
 .fact strong small { font-size: .73em; color: var(--accent-deep) }
 .fact strong em { font-style: normal; color: #00a49c }
-.fact p { margin-top: 7px; color: var(--body); font-size: clamp(14px,1.08vw,17px); line-height: 1.45; letter-spacing: -.02em; text-wrap: pretty }
-.warranty { flex-direction: row; align-items: center; padding-right: 0; gap: clamp(12px,1.2vw,22px) }
-.warranty .icon { width: clamp(35px,3.8vw,60px); height: auto; aspect-ratio: 1; stroke-width: 1.5; color: #008984 }
-.warranty strong { white-space: normal; font-size: clamp(18px,1.4vw,24px); letter-spacing: -.035em }
-.warranty p { margin-top: 5px }
-@media (max-width: 950px) {
-  .facts { grid-template-columns: 1fr 1fr; row-gap: 30px }
-  .fact { padding-left: 7%; padding-right: 0 }
-  .fact:nth-child(odd) { border: 0; padding-left: 0; padding-right: 6% }
-  .warranty { justify-content: start }
+.fact p { margin-top: 12px; color: var(--body); font-size: clamp(14px,1.12vw,18px); line-height: 1.4; letter-spacing: -.02em; text-wrap: pretty }
+.warranty .fact-mark { fill: #ecfbfa; stroke-width: 1.55 }
+.warranty strong { display: flex; align-items: center; gap: .21em }
+.warranty strong span { font-size: .46em; line-height: 1.02; letter-spacing: -.025em; font-weight: 620 }
+.fact-hand { transform-origin: 16px 16px }
+.permit-back, .permit-page { transform-origin: 11px 22px }
+.permit-stamp, .stamp-ripple { transform-origin: 23.5px 23px }
+.page-turn { transform-origin: 16px 12px; opacity: 0 }
+.guard-core, .guard-wave { transform-origin: 12px 12px }
+.guard-wave { opacity: 0; stroke: #00bdb2; stroke-width: .8; fill: #37f3d54d }
+@media (prefers-reduced-motion:no-preference) {
+  .fact-mark { transition: transform .6s var(--ease) }
+  .fact.motion-cue .fact-mark { transform: translateY(-2px) scale(1.075) }
+  .fact.motion-cue .permit-back { animation: fan-back 1.08s var(--ease) }
+  .fact.motion-cue .permit-page { animation: fan-page 1.08s var(--ease) }
+  .fact.motion-cue .permit-rows { animation: print-lines .58s .06s ease-out backwards }
+  .fact.motion-cue .permit-stamp { animation: stamp 1.12s both }
+  .fact.motion-cue .stamp-ripple { animation: seal-ring .57s .69s both }
+  .fact.motion-cue .stamp-check { animation: draw-tick .34s .71s ease-out backwards }
+  .fact.motion-cue .page-turn { animation: turn-leaf .53s .02s cubic-bezier(.44,.1,.4,1) both }
+  .fact.motion-cue .page-turn.second { animation-delay: .35s }
+  .fact.motion-cue .date-check { animation: draw-tick .37s .76s ease-out backwards }
+  .fact.motion-cue .fact-hand { animation: spin 1.25s var(--ease) }
+  .fact.motion-cue .guard-wave { animation: join-guard .81s cubic-bezier(.39,.02,.53,.98) both }
+  .fact.motion-cue .guard-wave.second { animation-delay: .22s; stroke: #009893 }
+  .fact.motion-cue .guard-core { animation: protect 1.36s ease-in-out both }
+  .fact.motion-cue .guard-check { animation: draw-tick .44s .86s ease-out backwards }
 }
-@media (max-width: 560px) {
-  .facts { margin-top: 33px; row-gap: 24px }
-  .fact strong { font-size: clamp(28px,7vw,34px) }
-  .fact p { font-size: 13px; margin-top: 5px }
-  .warranty .icon { display: none }
-  .warranty strong { font-size: clamp(16px,4.2vw,21px) }
+@keyframes fan-back { 31% { transform: translate(-2px,-1px) rotate(-17deg) } 71% { transform: rotate(2deg) } }
+@keyframes fan-page { 30% { transform: translate(2px,0) rotate(9deg) } 66% { transform: translateY(1px) } }
+@keyframes print-lines { from { stroke-dasharray: 19; stroke-dashoffset: 19 } to { stroke-dasharray: 19; stroke-dashoffset: 0 } }
+@keyframes draw-tick { from { stroke-dasharray: 1; stroke-dashoffset: 1 } to { stroke-dasharray: 1; stroke-dashoffset: 0 } }
+@keyframes stamp {
+  0%,100% { transform: none; opacity: 1 }
+  20%,37% { transform: translate(4px,-3px) scale(.5); opacity: 0 }
+  49% { opacity: 1; transform: translate(2px,-3px) scale(1.45) }
+  63% { transform: scale(.85) }
+  77% { transform: scale(1.1) }
 }
-
+@keyframes seal-ring { 0% { opacity: .8; transform: scale(.94) } 100% { opacity: 0; transform: scale(1.86) } }
+@keyframes turn-leaf {
+  0% { opacity: 0; transform: none }
+  14% { opacity: 1; transform: scaleY(1) }
+  51% { opacity: 1; transform: skewX(-5deg) scale(1.08,.24) }
+  71% { opacity: .93; transform: translateY(-.5px) skewX(8deg) scale(.98,-.49) }
+  100% { opacity: 0; transform: translateY(-2px) scale(.92,-.82) }
+}
+@keyframes join-guard {
+  0% { opacity: 0; transform: scale(2.42) }
+  28% { opacity: .36 }
+  74% { opacity: .91; transform: scale(1.17) }
+  100% { opacity: 0; transform: scale(.97) }
+}
+@keyframes protect {
+  0%,28%,100% { transform: none; fill: #ecfbfa }
+  52% { transform: scale(.94); fill: #a7f8e9 }
+  66% { transform: scale(1.11); fill: #50eddb }
+  83% { transform: scale(.985); fill: #ddfffa }
+}
+@media (min-width:761px) and (max-width:950px) {
+  .fact { padding-inline: 1.85vw }
+  .fact-mark { width: 3.6vw }
+  .fact-title { gap: .8vw }
+  .fact strong { font-size: 2.92vw }
+  .fact p { font-size: 13px }
+  .warranty strong span { font-size: .53em }
+}
+@media (max-width:760px) {
+  .facts { position: relative; grid-template-columns: 1fr 1fr; margin-top: 20px; --slot: 7px }
+  .fact { padding: clamp(18px,4vw,26px) clamp(14px,4vw,28px) }
+  .fact-title { gap: 9px }
+  .fact + .fact::before { display: none }
+  .facts::before { display: block; left: calc(50% - var(--slot)); z-index: 1 }
+  .fact:nth-child(3)::after {
+    content: ""; position: absolute; top: 0; left: 0; width: 200%; height: 1px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 4px,transparent 4px 9px) center / calc(100% - 34px) 1px no-repeat;
+  }
+  .fact p { margin-top: 8px; font-size: clamp(13px,2.65vw,15px) }
+}
+@media (max-width:510px) {
+  .fact { padding: 18px 11px 17px; text-align: center }
+  .fact-title { flex-direction: column; justify-content: center; gap: 8px }
+  .fact-mark { width: 36px }
+  .fact strong { font-size: clamp(25px,6.94vw,31px) }
+  .fact p { margin-top: 6px; text-wrap: balance; line-height: 1.32 }
+  .warranty strong span { text-align: left; font-size: .49em }
+}
 /* The shared, interactive price list */
 .prices { padding-block: clamp(60px,5.6vw,98px); color: white; background: radial-gradient(ellipse at 68% 130%, #10515f 0%, transparent 57%), #081e35 }
 .prices-inner { display: grid; grid-template-columns: 36% 58%; column-gap: 6%; align-items: center }
@@ -720,6 +830,7 @@ h1 span:last-child { color: var(--accent) }
 .rates-card [data-zone="sk"] th::before { border-color: #ed7532 }
 .rates-card td button { min-height: 42px; width: 100%; padding: 0 2px; font-size: clamp(16px,1.27vw,21px); font-weight: 585; letter-spacing: -.036em; border-radius: 10px; background: #f2f6f9; transition: color .22s, background-color .22s, transform .22s }
 .rates-card td button:hover, .rates-card td button:focus-visible { background: #d3faf5; color: #036e69; transform: translateY(-2px) }
+.rates-card td button[aria-current="true"] { color: #005e5a; background: #dbf9f5; box-shadow: inset 0 0 0 1.5px #15968d }
 .rates-hint { font-size: 14px; letter-spacing: -.01em; margin-top: 12px; color: #365069; line-height: 1.45 }
 .rate-disclaimer { margin-top: 7px; color: #617287; font-size: 13px; line-height: 1.4 }
 @media (max-width: 950px) {
@@ -825,7 +936,11 @@ h1 span:last-child { color: var(--accent) }
 .paper-list label:has(input:checked) { color: #00746d }
 .paper-list small { display: block; margin-top: 3px; color: var(--body); font-weight: 410; line-height: 1.44; letter-spacing: -.01em; font-size: clamp(14px,1.05vw,16px) }
 .paper-note { font-size: 14px; line-height: 1.52; color: var(--body); padding-block: 18px; text-wrap: pretty }
-#copy-list { font-size: 16px }
+.paper-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px }
+.paper-actions .text-action { font-size: 16px; padding-block: 9px }
+.paper-actions a { color: var(--ink) }
+.paper-actions a .icon { width: 18px; height: 18px }
+.paper-actions a:hover { color: var(--accent-deep) }
 #copy-list:hover { color: #075957 }
 #doc-fallback { width: 100%; min-height: 130px; margin-top: 15px; font: inherit; padding: 10px; border-color: #b7c9d8; border-radius: 10px }
 /* RNIS */
@@ -836,29 +951,60 @@ h1 span:last-child { color: var(--accent) }
 .rnis-steps { display: grid; gap: 10px; list-style: none }
 .rnis-steps li { display: flex; align-items: start; gap: 12px; line-height: 1.5; font-size: clamp(16px,1.18vw,19px); letter-spacing: -.02em }
 .rnis-steps .icon { margin-top: 2px; color: var(--accent) }
-.rnis-art { position: relative; width: 117%; margin-left: -5% }
+.rnis-art {
+  position: relative; width: 117%; margin-left: -5%; pointer-events: none;
+  --signal-curve: cubic-bezier(.27,.03,.24,1);
+}
 .rnis-art img { width: 100%; height: auto }
-.tracker-entry { position: absolute; inset: 0; transform-origin: 51.5% 64.4%; pointer-events: none }
-.tracker-pulse { transform-origin: 51.5% 48%; transition: transform .48s var(--ease) }
+.tracker-entry { position: absolute; inset: 0; transform-origin: 51.5% 64.4% }
+.tracker-pulse {
+  transform-origin: 51.5% 55%;
+  transform: translate3d(0,0,0) scale(1);
+  filter: drop-shadow(0 0 0 #28ebd900);
+  transition: transform .94s var(--signal-curve), filter .96s ease;
+}
+.tracker-pulse img { transform-origin: 51.5% 55% }
+/* Keep a fixed hit area. The movement of the pin never changes the hover state. */
+.tracker-hit {
+  position: absolute; left: 30%; top: 3%; width: 44%; height: 61%;
+  border-radius: 48% 48% 50% 50% / 43% 43% 60% 60%; pointer-events: auto;
+}
+.network-glow {
+  position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse at 51.43% 64.4%, black 0 29%, transparent 64%);
+  mask-position: 51.43% 64.4%; mask-size: 30% 30%; mask-repeat: no-repeat;
+  transition: opacity .88s ease, mask-size 1.15s var(--signal-curve);
+}
 .rnis-art::after {
   content: ""; position: absolute; left: 51.43%; top: 64.4%; width: 67%; aspect-ratio: 2.8;
   translate: -50% -50%; border-radius: 50%; border: 2px solid #65ffed;
   box-shadow: 0 0 20px #2bffdf80, inset 0 0 18px #3cfedc80; opacity: 0; pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tracking .tracker-entry { animation: locate 1.12s var(--ease) both }
-  .tracking .tracker-pulse img { animation: float-marker 4.8s 1.1s ease-in-out infinite }
-  .tracking::after { animation: locate-ring 1.65s .28s cubic-bezier(.15,.55,.3,1) both }
+  .tracking .tracker-entry { animation: locate 1.18s cubic-bezier(.24,.57,.32,1) both }
+  /* Hover only changes the wrapper. Neither of the two cycles below ever restarts on hover. */
+  .tracking .tracker-pulse img { animation: float-marker 5.4s ease-in-out infinite, signal-pulse 3.4s ease-in-out infinite }
+  .tracking::after { animation: locate-ring 1.8s .4s cubic-bezier(.15,.55,.3,1) both }
+}
+@media (hover: hover) {
+  .rnis-art:hover .network-glow { opacity: .94; mask-size: 211% 187% }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .rnis-art:hover .tracker-pulse { transform: scale(1.09) }
-  .rnis-art:hover .tracker-pulse img { animation: signal-pulse 1.6s ease-in-out infinite }
-  .rnis-art:hover::after { animation: locate-ring 1.6s cubic-bezier(.15,.55,.3,1) infinite }
+  .rnis-art:hover .tracker-pulse {
+    transform: translate3d(0,-.8%,0) scale(1.073);
+    filter: drop-shadow(0 0 13px #2df5e356);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rnis-art.motion-cue .network-glow { opacity: .94; mask-size: 211% 187% }
+  .rnis-art.motion-cue .tracker-pulse {
+    transform: translate3d(0,-.8%,0) scale(1.073);
+    filter: drop-shadow(0 0 13px #2df5e356);
+  }
 }
 @keyframes locate {
-  0% { transform: translateY(-11%) scale(.82); opacity: .15 }
-  37% { transform: translateY(3%) scale(.96); opacity: 1 }
-  65% { transform: translateY(-2%) scale(1.05) }
+  0% { transform: translateY(-5%) scale(.96); opacity: .42 }
+  65% { transform: translateY(.6%) scale(1); opacity: 1 }
   100% { transform: none }
 }
 @keyframes locate-ring {
@@ -866,18 +1012,15 @@ h1 span:last-child { color: var(--accent) }
   21% { opacity: .94 }
   100% { transform: scale(1.05); opacity: 0 }
 }
-@keyframes float-marker { 0%,100% { transform: none } 50% { transform: translateY(-3%) } }
-@keyframes signal-pulse {
-  0%,100% { transform: none; filter: drop-shadow(0 0 6px #37fff821) }
-  50% { transform: translateY(-1.5%) scale(1.045); filter: drop-shadow(0 0 18px #37fff875) }
-}
+@keyframes float-marker { 0%,100% { translate: 0 0 } 50% { translate: 0 -2.35% } }
+@keyframes signal-pulse { 0%,100% { scale: 1 } 50% { scale: 1.018 } }
 .rnis-links { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; margin-top: 32px }
 .rnis .source { color: #cfe7eb }
 @media (max-width: 1050px) {
   .docs-inner { grid-template-columns: 41% 54%; gap: 5% }
   .rnis-inner { grid-template-columns: 51% 49% }
   .rnis-links { gap: 16px }
-  .rnis-art { width: 136%; margin-left: -16% }
+  .rnis-art { width: 136%; margin-left: -16%; mask-image: linear-gradient(90deg,transparent 7%,black 22%) }
 }
 @media (max-width: 760px) {
   .docs-inner,.rnis-inner { grid-template-columns: 100%; gap: 27px }
@@ -892,7 +1035,7 @@ h1 span:last-child { color: var(--accent) }
   .paper-list label { padding-block: 13px }
   .paper-note,.paper-list small { font-size: 13.5px }
   .rnis-inner { gap: 0; background: radial-gradient(ellipse at 50% 26%,#0a4053,transparent 65%) }
-  .rnis-art { grid-row: 1; width: min(112%,510px); justify-self: center; margin: 0 auto -6%; left: -5% }
+  .rnis-art { grid-row: 1; width: min(112%,510px); justify-self: center; margin: 0 auto -6%; left: -5%; mask-image: linear-gradient(black 86%,transparent 99%) }
   .rnis-copy { padding-top: 0; padding-bottom: 56px }
   .rnis-links { gap: 20px }
   .rnis-copy p { margin-block: 17px 20px }
@@ -1306,16 +1449,18 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
   .header-tel .icon { color: #007f7c; stroke-width: 2.2 }
   .header-tel::after { position: absolute; inset: -5px 0; content: "" }
   .mobile-links { padding-top: 27px }
-  .hero { background: radial-gradient(ellipse at 86% 30%, #123660 0%, #091f3d 39%, #05172d 77%) }
+  .hero { background: linear-gradient(transparent 46%,#05172d 82%),radial-gradient(ellipse at 86% 30%, #123660 0%, #091f3d 39%, #05172d 77%) }
   .hero-inner { display: block; min-height: 0; padding-block: calc(var(--bar) + 39px) calc(var(--overlap) + 29px) }
   .shift-line { margin-bottom: 17px; gap: 14px }
   .shift { font-size: 13px }
   .shift-range { font-size: 13px }
-  .hero-scene::before { background: linear-gradient(#042442 0%, transparent 36% 75%, #061a32 100%) }
-  .hero::before { position: absolute; inset: 0; content: ""; z-index: -2; background: linear-gradient(#102e50,#225788 43%,#061a32 82%); opacity: 0; transition: opacity .8s }
+  .hero-scene::before { display: none }
+  .hero::before { position: absolute; inset: 0; content: ""; z-index: -2; background: linear-gradient(#102e50,#225788 43%,#05172d 82%); opacity: 0; transition: opacity .8s }
   .hero[data-light="day"]::before { opacity: 1 }
-  .hero-scene { top: auto; height: clamp(300px,86vw,478px); bottom: 72px; mask-image: linear-gradient(transparent, black 24%, black 79%, transparent) }
-  .hero-scene::after { background: linear-gradient(180deg,#071d3a80, transparent 26%, transparent 78%, #03142780) }
+  .hero-scene { top: auto; height: clamp(300px,86vw,478px); bottom: 72px; overflow: hidden }
+  /* Only the stationary panorama is masked. The truck stays on its own layer. */
+  #skyline { mask-image: linear-gradient(transparent, black 25%) }
+  .hero-scene::after { background: linear-gradient(transparent 78%, #05172d52 86%, #05172d 100%) }
   .hero-copy p { margin-top: 17px; max-width: 24em; font-size: clamp(16px,3.8vw,19px); line-height: 1.47 }
   h1 { font-size: clamp(37px,12.8vw,70px) }
   .hero-actions { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-top: clamp(234px,68vw,368px) }
@@ -1498,6 +1643,7 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 }
 @media (max-width: 365px) {
   .plan-result { flex-direction: column; text-align: center; gap: 17px }
+  .plan-unit { justify-content: center }
   .plan-result strong { font-size: 26px }
   .plan-result .button { width: 100% }
 }
@@ -1510,12 +1656,15 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 }
 
 /* Fare breakdown */
-.calc-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0,1fr) }
-.calc-choices { padding: 34px var(--inset) 38px }
+.calc-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0,1fr); grid-template-rows: max-content 1fr }
+.calc-top { grid-area: 1/1; padding: 34px var(--inset) 0 }
+.calc-choices { grid-area: 2/1; min-width: 0; padding: 0 var(--inset) 38px }
+.quote-panel { grid-area: 1/2/3/3 }
 .quantity-pair { display: flex; gap: 18px }
-.fleet-row { flex: 1; align-items: flex-start; flex-direction: column; gap: 8px }
+.fleet-row { flex: 1; min-width: 0; align-items: flex-start; flex-direction: column; gap: 8px }
 .stepper { width: 100%; padding: 5px }
-.stepper input { flex: 1; width: 50px; min-width: 46px; color: var(--ink) }
+.stepper input { flex: 1; width: 50px; min-width: 0; color: var(--ink); border-radius: 6px; min-height: 30px }
+.stepper input:focus-visible { outline-width: 2px; outline-offset: -1px; background: white }
 .quote-panel { background: #071d34; display: flex; flex-direction: column; color: white; isolation: isolate; overflow: hidden }
 .quote-visual { position: relative; flex: 1 1 160px; min-height: 135px; background: url("assets/moscow.webp") 93% 48% / 124% auto no-repeat; mask-image: linear-gradient(black 68%,transparent) }
 .quote-visual::before { content: ""; position: absolute; inset: 0; background: linear-gradient(95deg, #04162899, transparent 53%),url("assets/day.webp") 93% 48% / 124% auto no-repeat; opacity: 0; transition: opacity .55s }
@@ -1544,10 +1693,12 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
   #quote-total { font-size: 37px }
 }
 @media (max-width: 760px) {
-  .request-dialog { width: 490px }
-  .calc-layout { grid-template-columns: 1fr }
-  .calc-choices { padding: 25px var(--inset) 20px }
-  .request-dialog h2 { margin-right: 24px }
+  .request-dialog { width: 490px; scroll-padding-top: 71px }
+  .calc-layout { display: block }
+  .calc-top { position: sticky; z-index: 3; top: 0; background: #fff; padding: 21px var(--inset) 7px }
+  .calc-choices { padding: 0 var(--inset) 20px }
+  .request-dialog h2 { margin-right: 32px }
+  .request-dialog .close { top: 16px; right: 12px }
   .request-dialog fieldset,.quantity-pair,.time-pick { margin-top: 13px }
   .quantity-pair { gap: 12px }
   .fleet-row { gap: 5px }
@@ -1569,11 +1720,22 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 }
 @media (max-width: 360px) {
   #copy, .quote-actions .dialog-phone { font-size: 13px }
+  .quantity-pair { gap: 8px }
+  .stepper { padding: 4px 3px }
+  .request-dialog .stepper button { width: 27px; flex: none }
+  .request-dialog .field-title span { margin-left: .23em; font-size: 12px }
+  .request-dialog .button { font-size: 14.5px; padding-inline: 8px; gap: 7px }
+  .request-dialog .button .icon { width: 18px }
+  .request-dialog h2 { font-size: clamp(20px,6.45vw,23px) }
   .request-dialog .time-control button { font-size: 12px }
+}
+@media (max-width: 420px) {
+  .paper-actions .text-action { font-size: 14px; gap: 5px }
+  .paper-actions .icon { width: 17px; height: 17px }
 }
 
 /* One coordinate plane for the truck, headlamps, wheel rims and the wet road. */
-.hero-scene { container-type: size; --fit-x: 28%; --fit-y: 50%; --road-progress: 0 }
+.hero-scene { container-type: size; --fit-x: 28%; --fit-y: 50% }
 .hero-stage {
   position: absolute;
   aspect-ratio: 1860 / 846;
@@ -1581,19 +1743,41 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
   left: var(--fit-x); top: var(--fit-y);
   translate: calc(-1 * var(--fit-x)) calc(-1 * var(--fit-y));
 }
-.drive {
-  position: absolute; inset: 0;
-  transform-origin: 79% 78%;
-  transform: translate3d(calc(-105% * var(--road-progress)),calc(9% * var(--road-progress)),0)
-    scale(calc(1 + .21 * var(--road-progress)));
+.drive { position: absolute; inset: 0; pointer-events: none }
+.truck-skin {
+  position: absolute; left: 56.12903%; top: 12.05674%; width: 42.58065%; height: 72.10402%;
+  max-width: none; overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero:not(.passed) .drive { will-change: transform }
+  @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 10px) {
+    .drive {
+      animation: truck-travel auto linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--trip-end,440px);
+    }
+  }
+}
+@supports (animation-timeline: scroll(root block)) and (animation-range: 0px 10px) {
+  .header::after { animation: progress-line auto linear both; animation-timeline: scroll(root block) }
+}
+@keyframes progress-line { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes truck-travel {
+  from { transform: translate3d(0,0,0) }
+  to { transform: translate3d(var(--trip-x,-102%),var(--trip-y,12%),0) }
 }
 .truck-shadow {
-  position: absolute; width: 52%; height: 10.5%; left: 49%; top: 76.2%;
-  background: radial-gradient(closest-side, #020a15f5, #031320b8 56%,transparent);
-  transform: rotate(-3.7deg); filter: blur(4px);
+  position: absolute; width: 49%; height: 9.5%; left: 51%; top: 76.4%;
+  background:
+    radial-gradient(ellipse 11% 11% at 21% 60%,#000819d9,transparent),
+    radial-gradient(ellipse 10% 12% at 57% 68%,#000713ef,transparent),
+    radial-gradient(ellipse 12% 14% at 72% 54%,#000918e3,transparent),
+    radial-gradient(ellipse 9% 12% at 90% 30%,#000919de,transparent),
+    radial-gradient(closest-side, #020a15f5, #031320b8 56%,transparent);
+  transform: rotate(-3.7deg);
 }
 .headlamp,.headlamp::before,.headlamp::after,.road-glow,.cab-shine,.hub,.hub::before {
-  position: absolute; pointer-events: none; mix-blend-mode: screen;
+  position: absolute; pointer-events: none;
 }
 .headlamp {
   --beam: #4cdfff;
@@ -1606,28 +1790,33 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 .headlamp::after {
   width: 229%; height: 86%; left: -58%; top: 72%; transform: rotate(-12deg);
   background: conic-gradient(from 258deg at 100% 50%, transparent, #7adfff55 10deg,#cafbff25 17deg,transparent 27deg);
-  mask-image: linear-gradient(90deg,transparent,#fff); filter: blur(5px);
+  mask-image: linear-gradient(90deg,transparent,#fff);
 }
 .right-lamp { left: 74.4%; width: 13%; top: 66.4% }
 .road-glow { bottom: 1%; left: 44%; width: 34%; height: 17%; background: radial-gradient(ellipse at 34% 41%,#b1f1ff80 0%,#a7f5ff2e 12%,transparent 36%); transform: skewX(-39deg) }
 .cab-shine {
-  inset: 17% 1.65% 18% 82%;
-  clip-path: polygon(0 11%,11% 11%,100% 46%,100% 95%,7% 85%);
-  background: linear-gradient(113deg,transparent 33%,#f9ffff45 49%,transparent 55%) right center/330% 100%;
+  inset: 23.64% 1.88% 33.25% 83.87%;
+  clip-path: polygon(0 0,99.4% 57.8%,100% 100%,2% 92.4%);
+  overflow: hidden;
 }
-.hub { width: 4.8%; aspect-ratio: 1; left: 80.1%; top: 74.6%; transform: translate(-50%,-50%) scaleX(.35) rotate(calc(-240deg * var(--road-progress))) }
+.cab-shine::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(113deg,transparent 30%,#f9ffff40 49%,transparent 70%);
+  transform: translateX(100%);
+}
+.hub { width: 4.8%; aspect-ratio: 1; left: 80.1%; top: 74.6%; transform: translate(-50%,-50%) scaleX(.35) }
 .hub::before { content: ""; inset: 2%; border-radius: 50%; mask-image: radial-gradient(closest-side,transparent 36%,black 40% 72%,transparent 77%); background: repeating-conic-gradient(#d7eeff9c 0 7deg,transparent 21deg 40deg) }
 .hub-middle { width: 3.9%; left: 85.88%; top: 74% }
 .hub-back { width: 3.8%; left: 87.68%; top: 73.85% }
-[data-light="day"] .headlamp { --day-opacity: .65; filter: sepia(.47) }
+[data-light="day"] .headlamp { --day-opacity: .58 }
 [data-light="day"] .road-glow { opacity: .43 }
 @media (prefers-reduced-motion: no-preference) {
   .headlamp { animation: headlights 3.25s ease-in-out infinite }
   .headlamp::before { animation: reflection 4.5s ease-in-out infinite }
-  .cab-shine { animation: lorry-sheen 5s ease-in-out infinite }
-  .hub::before { animation: spin 1.4s linear infinite }
+  .cab-shine::after { animation: lorry-sheen 5s ease-in-out infinite }
+  .hub::before { animation: spin 1.4s linear infinite reverse }
   .road-glow { animation: headlight-road 3.25s ease-in-out infinite }
-  .hero.passed * { animation-play-state: paused }
+  .hero.passed :not(.drive), .hero.passed .cab-shine::after, .hero.passed .hub::before, .hero.passed .headlamp::before { animation-play-state: paused }
 }
 @keyframes headlights {
   0%,100% { opacity: calc(.73 * var(--day-opacity,1)); transform: scale(.86) }
@@ -1635,7 +1824,7 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 }
 @keyframes reflection { 0%,100% { scale: .58 1; opacity: .54 } 52% { scale: 1.08 1.18; opacity: 1 } }
 @keyframes headlight-road { 0%,100% { opacity: .34 } 54% { opacity: .87 } }
-@keyframes lorry-sheen { 0%,22% { background-position: 112% 0 } 70%,100% { background-position: -12% 0 } }
+@keyframes lorry-sheen { 0%,22% { transform: translateX(100%) } 70%,100% { transform: translateX(-100%) } }
 @media (min-width: 1750px) { .hero-scene { --fit-x: 50%; --fit-y: 46% } }
 @media (min-width: 2240px) { .hero-scene { max-width: 2240px; margin-inline: auto; overflow: hidden; mask-image: linear-gradient(90deg,transparent,#000 15% 92%,transparent) } }
 @media (max-width: 1199px) { .hero-scene { --fit-x: 36% } }
@@ -1643,30 +1832,42 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 @media (max-width: 950px) { .hero-scene { --fit-x: 46% } }
 @media (max-width: 760px) {
   .hero-scene { --fit-x: 81% }
-  .drive { transform: translate3d(calc(-79% * var(--road-progress)),calc(6% * var(--road-progress)),0) scale(calc(1 + .16 * var(--road-progress))) }
+  .header.scrolled, .hero-actions .button-glass, .hero .shift { -webkit-backdrop-filter: none; backdrop-filter: none }
+  .header.scrolled { background-color: #071c33 }
+  .hero-actions .button-glass { background-color: #112d47e6 }
+  .headlamp::after { display: none }
+  .hub-middle, .hub-back, .light-trails i:nth-child(3) { display: none }
 }
 
 /* A short suspension kick on hover. Only the main action drives away. */
 .truck-button {
-  --cab-width: clamp(48px,3.8vw,60px);
-  --cab-inset: clamp(16px,1.52vw,28px);
+  --cab-width: clamp(60px,4.6vw,74px);
+  --cab-inset: clamp(13px,1.14vw,23px);
   position: relative; overflow: hidden; isolation: isolate;
 }
 .cta-word { padding-right: calc(var(--cab-width) + 10px) }
 .cta-track { position: absolute; inset: 0; display: block; pointer-events: none; color: #042535 }
 .tractor { position: absolute; display: block; width: var(--cab-width); right: var(--cab-inset); top: 50%; translate: 0 -50% }
-.semi { width: 100%; fill: currentColor; overflow: visible; transition: translate .22s ease-out }
+.semi { width: 100%; display: block; overflow: visible; transition: translate .22s ease-out }
 .rig-body { transform-origin: 50% 70% }
-.wind { position: absolute; width: calc(3.1 * var(--cab-width)); max-width: none; right: 97%; top: 53%; translate: 0 -50%; overflow: visible; fill: none; stroke: #073348; stroke-width: 2; stroke-linecap: round; opacity: 0 }
-.wind path { stroke-dasharray: 100; stroke-dashoffset: 100 }
-.wind path:nth-child(3),.wind path:nth-child(4) { stroke: white; stroke-width: 2.4 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .truck-button:hover .semi { translate: 0 -1.5px }
-  .truck-button:hover:not(.running) .rig-body { animation: rev .54s linear }
-}
+.jet { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1 }
+.truck-button.running .semi { filter: drop-shadow(0 1px 3px #ffbb526e) }
 @media (prefers-reduced-motion: no-preference) {
-  .truck-button:focus-visible .semi { translate: 0 -1.5px }
-  .truck-button:focus-visible:not(.running) .rig-body { animation: rev .54s linear }
+  .truck-button.motion-cue:not(.running) .semi { translate: 0 -1.5px }
+  .truck-button.motion-cue:not(.running) .rig-body { animation: rev .54s linear }
+  .pass-card:is(.motion-cue,:focus-visible) { transform: translateY(-5px); box-shadow: 0 18px 34px #0a1f3817 }
+  .pass-card:is(.motion-cue,:focus-visible) img { transform: translate(-50%,-50%) scale(1.055) }
+  .pass-card:is(.motion-cue,:focus-visible) .card-action { color: var(--ring) }
+  .pass-card:is(.motion-cue,:focus-visible) .icon { transform: translateX(4px) }
+  .work-photo.motion-cue img { transform: scale(1.025) }
+  .city-labels button:active { translate: 0 -3px }
+  .plan-pick button:active { transform: translateX(4px) }
+  :is(.button-dark,.button-main,.contact-whatsapp,.text-action):active .icon:last-child { transform: translate(2px,-2px) }
+  .header-wa:active,.to-top:active { background: var(--accent); color: var(--ink) }
+  .button-glass:active { background-color: #ffffff24; border-color: #fff }
+  .button-main:active { background: #66f2e7; box-shadow: 0 6px 26px #05bdb626 }
+  .button-dark:active { background: #153350 }
+  .risk-actions .button:active { background: #ffea81; box-shadow: 0 6px 24px #ffb74530 }
 }
 @keyframes rev {
   0%,100% { transform: none }
@@ -1679,15 +1880,13 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
   73% { transform: translateY(-1%) }
   83% { transform: translateY(-5%) }
 }
-.truck-button.running { background: #64f3e8; cursor: progress }
-.running .tractor { animation: takeoff .84s linear both }
-.running .rig-body { animation: throttle .44s linear both }
-.running .wind { opacity: 1 }
-.running .wind path { animation: exhaust .67s ease-out .12s both }
-.running .wind path:nth-child(2) { animation-delay: .18s }
-.running .wind path:nth-child(3) { animation-delay: .2s }
-.running .wind path:nth-child(4) { animation-delay: .1s }
-.running .cta-word { animation: caption-exit .32s var(--ease) both }
+.truck-button.running {
+  background-color: #071428; border-color: #45efe0; cursor: progress;
+  box-shadow: 0 0 23px #00d9f72e; transition: background-color .18s, border-color .2s;
+}
+.running .tractor { animation: takeoff 1.03s linear both }
+.running .rig-body { animation: throttle .51s linear both }
+.running .cta-word { animation: caption-exit .21s var(--ease) both }
 .truck-button.departed > span { animation: reset-button .2s .36s backwards }
 @keyframes reset-button { from { opacity: 0 } to { opacity: 1 } }
 @keyframes throttle {
@@ -1698,25 +1897,27 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 @keyframes takeoff {
   0% { transform: none }
   13% { transform: translate(-4%,0) }
-  26% { transform: translate(-11%,-1px) }
-  38% { transform: translate(-16%,0) }
-  46% { transform: translate(-17%,0); animation-timing-function: cubic-bezier(.45,.02,.72,.54) }
-  100% { transform: translate(163%,0) }
-}
-@keyframes exhaust {
-  0% { opacity: 0; stroke-dashoffset: 100 }
-  22% { opacity: .96 }
-  65% { stroke-dashoffset: 0; opacity: 1 }
-  100% { stroke-dashoffset: -98; opacity: .35 }
+  26% { transform: translate(-15%,-1px) scale(1.03) }
+  38% { transform: translate(-21%,0) scale(1.05) }
+  46% { transform: translate(-23%,0) scale(1.05); animation-timing-function: cubic-bezier(.45,.02,.72,.54) }
+  100% { transform: translate(var(--departure,163%),0) }
 }
 @keyframes caption-exit { to { opacity: 0; transform: translateY(-26px) } }
-@media (max-width: 1040px) { .truck-button { --cab-width: 43px; --cab-inset: 12px } }
-@media (max-width: 760px) { .truck-button { --cab-width: 40px; --cab-inset: 10px } }
-@media (max-width: 530px) { .truck-button { --cab-width: 36px; --cab-inset: 8px } .cta-word { padding-right: 42px } }
-@media (min-width:380px) and (max-width:440px) {
+@media (max-width: 1040px) { .truck-button { --cab-width: 56px; --cab-inset: 10px } }
+@media (max-width: 950px) { .truck-button { --cab-width: 51px; --cab-inset: 9px } }
+@media (max-width:760px) {
+  .hero-actions .truck-button {
+    --cab-inset: 0px;
+    --departure: calc(100% + max(28px,28vw - 124px));
+    gap: clamp(6px,1.8vw,14px); padding-inline: 3px;
+  }
+  .cta-track { position: relative; flex: none; width: var(--cab-width); align-self: stretch }
+  .cta-word { padding-right: 0 }
+  .truck-button { --cab-width: clamp(38px,10.6vw,51px) }
+}
+@media (min-width:380px) and (max-width:500px) {
   .hero-actions { grid-template-columns: 1.07fr 1fr }
-  .truck-button { --cab-width: 33px; --cab-inset: 6px }
-  .cta-word { padding-right: 37px; font-size: 12.5px }
+  .cta-word { font-size: clamp(12px,3.16vw,14px) }
 }
 @media (prefers-reduced-motion: reduce) { .headlamp { opacity: .65 } }
 

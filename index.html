@@ -41,6 +41,8 @@
   }
   </script>
   <script defer src="prices.js"></script>
+  <script defer src="assets/tractor.js"></script>
+  <script defer src="assets/ignition.js"></script>
   <script defer src="assets/metrics.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -122,28 +124,12 @@
     <section class="hero" id="top" data-light="night" aria-labelledby="headline">
       <div class="hero-scene">
         <div class="hero-stage">
-          <svg class="city-plate" viewBox="0 0 1860 846" width="1860" height="846" aria-hidden="true">
+          <div id="skyline" aria-hidden="true">
+            <img src="assets/skyline-night.webp" width="1860" height="846" alt="" fetchpriority="high">
+            <img class="morning" src="assets/skyline-day.webp" width="1860" height="846" alt="" decoding="async">
+          </div>
+          <svg class="city-plate night-view" viewBox="0 0 1860 846" width="1860" height="846" aria-hidden="true">
             <defs>
-              <g id="skyline">
-                <image href="assets/moscow.webp" width="1860" height="846"/>
-                <image class="morning" href="assets/day.webp" width="1860" height="846"/>
-              </g>
-              <linearGradient id="east-fade" gradientUnits="userSpaceOnUse" x1="1018" x2="1049">
-                <stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/>
-              </linearGradient>
-              <linearGradient id="roof-fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="155" y2="291">
-                <stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/>
-              </linearGradient>
-              <mask id="east"><rect x="1018" y="0" width="842" height="846" fill="url(#east-fade)"/></mask>
-              <mask id="roofs"><rect width="1860" height="846" fill="url(#roof-fade)"/></mask>
-              <clipPath id="upper-rail"><path d="M1016 582 1860 595V846H1016Z"/></clipPath>
-              <clipPath id="tarmac"><path d="M0 656 1860 623V846H0Z"/></clipPath>
-              <linearGradient id="pavement" x1="0" x2="0" y1="0" y2="1">
-                <stop stop-color="#22374b" stop-opacity=".35"/><stop offset="1" stop-color="#111e34" stop-opacity=".1"/>
-              </linearGradient>
-              <linearGradient id="snow-streak">
-                <stop stop-color="#8efaff" stop-opacity="0"/><stop offset=".7" stop-color="#a1ffff"/><stop offset="1" stop-color="#dfffff" stop-opacity="0"/>
-              </linearGradient>
               <radialGradient id="warning-bulb">
                 <stop stop-color="#ffd4cc" offset="0"/><stop stop-color="#ff4f37" offset=".14"/>
                 <stop stop-color="#ff241d" offset=".27" stop-opacity=".58"/><stop stop-color="#ff3024" offset="1" stop-opacity="0"/>
@@ -184,48 +170,53 @@
                   <use href="#office-floor" transform="translate(953 349) rotate(-5) scale(.77 1)"/>
                 </g>
               </g>
-              <clipPath id="lorry-cut">
-                <path d="M1056 386 1052 384 1054 355 1055 352 1058 306Q1059 299 1065 299L1069 297 1064 295 1068 291 1081 281 1093 278 1092 272 1098 245 1109 236Q1119 188 1160 184L1193 183 1204 177 1386 157Q1409 153 1431 155L1478 154 1499 156 1512 183 1487 178 1484 184 1519 199 1549 196Q1558 195 1562 199L1822 403 1825 410 1828 568 1823 573 1827 611 1825 614 1810 614 1807 633Q1805 646 1794 646L1777 647 1773 645 1761 652 1734 651 1728 630 1664 633 1656 642Q1654 678 1629 675L1605 681 1578 684 1561 677 1520 681Q1511 704 1475 702L1439 698 1433 675 1311 679 1302 674 1194 673Q1190 699 1157 701L1121 698Q1106 696 1101 669L1067 666Q1058 665 1059 653L1061 615 1059 610 1063 525 1076 515 1074 508 1067 500 1071 399Z"/>
-              </clipPath>
             </defs>
-            <!-- Continue open sky, buildings, guard rail and pavement behind the vehicle. -->
-            <use href="#skyline"/>
-            <g mask="url(#east)">
-              <use href="#skyline" transform="translate(2094 0) scale(-1 1)"/>
-              <g mask="url(#roofs)"><use href="#skyline" transform="matrix(1.53 .012 0 .82 640 114)"/></g>
-              <g clip-path="url(#upper-rail)"><use href="#skyline" transform="translate(1016 267) scale(1 .56)"/></g>
-            </g>
-            <g clip-path="url(#tarmac)">
-              <use href="#skyline" transform="matrix(1.88 -.019 0 1 0 16)"/>
-              <path d="M0 656 1860 623V846H0Z" fill="url(#pavement)"/>
-              <path d="M0 723 1860 640 1100 678 0 727Z" fill="#e1edfd" opacity=".58"/>
-              <path d="M1195 854 1860 686" stroke="url(#snow-streak)" stroke-width="7" opacity=".62"/>
-            </g>
-            <use class="night-view" href="#sky-lights"/>
+            <use href="#sky-lights"/>
           </svg>
-          <svg class="light-trails" aria-hidden="true" viewBox="0 0 1860 846">
-            <path d="M1960 603 950 605 0 603 -160 603" pathLength="100"/>
-            <path d="M1920 642 -140 739" pathLength="100"/>
-            <path d="M1920 637 -120 693" pathLength="100"/>
-            <path d="M1970 647 745 884" pathLength="100"/>
-            <path d="M1970 638 -180 822" pathLength="100"/>
-          </svg>
+          <div class="light-trails" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           <div class="drive" aria-hidden="true">
             <span class="truck-shadow"></span>
-            <svg class="truck-skin" viewBox="0 0 1860 846" width="1860" height="846">
-              <use href="#skyline" clip-path="url(#lorry-cut)"/>
-              <path d="M1172 189 1181 152M1385 157 1397 109" stroke="#0a1828" stroke-width="1.25"/>
+            <svg class="truck-skin" viewBox="1044 102 792 610" width="792" height="610">
+              <defs>
+                <!-- The same view box fits both exposures. Cut around each axle,
+                     the mudflap, side guard and gaps below the mirrors. -->
+                <clipPath id="lorry-cut">
+                  <path clip-rule="evenodd" d="
+                    M1052 384 1053 361 1058 359 1054 354 1058 309
+                    Q1059 299 1065 299L1070 297 1064 296 1064 292 1076 285
+                    Q1079 278 1086 279L1094 277 1093 273 1091 273 1097 245 1102 243 1104 236 1109 235
+                    C1115 210 1133 184 1162 184L1170 184 1175 178 1177 184 1192 183
+                    Q1200 178 1208 177L1377 158 1386 151 1390 156
+                    Q1400 154 1419 156 Q1486 150 1499 157L1511 183 1487 178 1486 182
+                    1518 199 1549 196Q1557 195 1562 200L1821 403 1824 409 1828 568 1821 570
+                    1822 584 1825 585 1825 590 1823 592 1825 612 1809 612 1809 630 1804 630
+                    Q1802 643 1798 645L1789 646 1787 642Q1785 647 1782 647L1772 648 1770 644
+                    Q1766 652 1762 652L1735 652 Q1731 649 1729 628
+                    L1657 633 1654 642 1650 645 1650 656 Q1645 673 1634 676
+                    L1615 676 1611 673 Q1605 683 1597 683L1573 684
+                    Q1560 683 1555 657L1520 664 1518 674 1512 674
+                    C1508 690 1500 701 1490 702L1455 702 Q1439 698 1431 675
+                    L1376 674 1372 678 1312 678 1302 673 1218 673 1216 676 1193 676 1193 672 1189 672
+                    Q1181 699 1167 699L1125 698Q1108 697 1100 668
+                    L1066 666Q1059 665 1059 653L1059 644 1061 642 1062 614 1059 609
+                    1063 525Q1077 517 1076 510L1067 500 1069 403 1073 400 1062 396 1062 392
+                    Q1053 390 1052 384Z
+                    M1078 301 1087 299 1080 355 1075 387 1071 389 1077 314Z
+                    M1065 393 1073 393 1072 397 1065 395Z"/>
+                </clipPath>
+              </defs>
+              <g clip-path="url(#lorry-cut)">
+                <image href="assets/moscow.webp" width="1860" height="846"/>
+                <image class="morning" href="assets/day.webp" width="1860" height="846"/>
+              </g>
+              <path d="M1173 185 1181 152M1385 157 1397 109" stroke="#0a1828" stroke-width="1.25"/>
             </svg>
             <span class="hub hub-front"></span><span class="hub hub-middle"></span><span class="hub hub-back"></span>
             <span class="headlamp left-lamp"></span><span class="headlamp right-lamp"></span>
             <span class="road-glow"></span>
             <span class="cab-shine"></span>
           </div>
-          <svg class="lane-dashes" aria-hidden="true" viewBox="0 0 1860 846">
-            <path d="M1970 670 -170 971" pathLength="100"/>
-            <path d="M1960 698 1030 960" pathLength="100"/>
-            <path d="M1940 661 -180 950" pathLength="100"/>
-          </svg>
+          <div class="lane-dashes" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
       </div>
       <div class="wrap hero-inner">
@@ -241,29 +232,74 @@
           <p>Поможем оформить разовый или годовой пропуск на&nbsp;МКАД, ТТК и&nbsp;Садовое кольцо</p>
           <div class="hero-actions">
             <a class="button button-main truck-button" href="#prices" data-request aria-haspopup="dialog" aria-label="Оформить пропуск">
+              <canvas class="jet" aria-hidden="true"></canvas>
               <span class="cta-word">Оформить<span class="button-extra"> пропуск</span></span>
               <span class="cta-track" aria-hidden="true">
                 <span class="tractor">
-                  <svg class="wind" viewBox="0 0 170 52">
-                    <path pathLength="100" d="M170 26 C139 26 129 25 110 16 S79 2 76 12 S88 22 88 12 C88 3 62 4 38 17"/>
-                    <path pathLength="100" d="M170 26 C128 26 105 27 87 36 S64 51 59 43 S69 30 70 41 C71 51 39 47 20 33"/>
-                    <path pathLength="100" d="M170 24 C116 22 99 24 65 21 S36 5 50 6 C63 7 53 24 31 21 L1 21"/>
-                    <path pathLength="100" d="M170 28 C146 28 126 36 122 42 C114 53 101 44 108 39 C117 33 104 26 70 27 L19 27"/>
-                    <path pathLength="100" d="M165 26H84 M60 26H2"/>
-                  </svg>
-                  <svg class="semi" viewBox="0 0 124 68" focusable="false">
-                    <g class="rig-body">
-                      <!-- Long hood, sleeper, paired stacks and a cut-out side window. -->
-                      <path d="M33 4 39 1v20h1.5v13H33V21h1V7h-1zm31 1 6-3v20h1v17h-7V22h1V8h-1z"/>
-                      <path d="M43 40V18l4-5h11.5l3 3v24z"/>
-                      <path fill-rule="evenodd" d="M73 40V18h13l6 2-1 3h-2l3.5 8 21.5 2 2 2v10h-5a13 13 0 0 0-22 6h-5V40zm3-17v9h12l-3.5-9z"/>
-                      <path d="M87 31h9v-6h-3v9h-4zM118 33h3v14h-3zM114 48h9v7h-9zM3 42h78v4H46l-4-4H3zM7 39h21l4 2H5zM32 36h12v5H32z"/>
-                      <path d="M48 48h4v8h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zm7 0h11v8H55zm14 0h4v8h-4zm7 0h8v3h-8zm-1 6h11v2H75z"/>
+                  <svg class="semi" viewBox="0 0 220 144" focusable="false" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="rig-blue" x1="0" x2=".28" y1="0" y2="1">
+                        <stop stop-color="#467ffc"/><stop offset=".23" stop-color="#1536a3"/><stop offset=".55" stop-color="#081956"/><stop offset="1" stop-color="#112668"/>
+                      </linearGradient>
+                      <linearGradient id="rig-fire" x1="0" x2=".1" y1="0" y2="1">
+                        <stop stop-color="#ff9138"/><stop offset=".35" stop-color="#fa271c"/><stop offset="1" stop-color="#ab0d15"/>
+                      </linearGradient>
+                      <linearGradient id="rig-chrome">
+                        <stop stop-color="#627a99"/><stop offset=".25" stop-color="#fff"/><stop offset=".45" stop-color="#b9d1e6"/><stop offset=".68" stop-color="#fff"/><stop offset="1" stop-color="#648298"/>
+                      </linearGradient>
+                      <linearGradient id="rig-steel" x1="0" x2="0" y1="0" y2="1">
+                        <stop stop-color="white"/><stop offset=".46" stop-color="#91b4d2"/><stop offset=".52" stop-color="#49627e"/><stop offset="1" stop-color="#edf6ff"/>
+                      </linearGradient>
+                      <g id="rig-wheel">
+                        <ellipse rx="18" ry="22" fill="#060e23" stroke="#13274c" stroke-width="2"/>
+                        <ellipse rx="10" ry="14" fill="url(#rig-steel)" stroke="#d7efff" stroke-width="1.8"/>
+                        <ellipse rx="6.4" ry="9.5" fill="#284165"/>
+                        <ellipse rx="3.6" ry="6.5" fill="#e1edfb"/>
+                      </g>
+                      <g id="rig-pipe" stroke="#031635" stroke-width="2.6" stroke-linejoin="round">
+                        <path d="M0 65V12L-5 5-1 2 7 9V65" fill="url(#rig-chrome)"/>
+                        <rect x="-2.5" y="46" width="12.5" height="51" rx="3" fill="url(#rig-chrome)"/>
+                        <path d="M-1 51H9M-1 89H9"/>
+                      </g>
+                    </defs>
+                    <ellipse cx="106" cy="127" rx="96" ry="5.6" fill="#092540" opacity=".23"/>
+                    <g stroke="#071832" stroke-width="3" stroke-linejoin="round">
+                      <path d="M7 105 145 92 212 99 205 125 23 126Z" fill="#07142c"/>
+                      <use href="#rig-wheel" transform="translate(22 114) scale(.8 .88)"/>
+                      <use href="#rig-wheel" transform="translate(51 114) scale(.8 .91)"/>
+                      <use href="#rig-wheel" transform="translate(191 114) scale(.93 .98)"/>
+                      <path fill="#081432" d="M131 92h15c11 0 17 10 17 24s-8 22-18 22h-16Z"/>
+                      <use href="#rig-wheel" transform="translate(133 115) scale(1.13 1.1)"/>
                     </g>
-                    <g fill-rule="evenodd">
-                      <path d="M22 56a10 10 0 1 1-20 0 10 10 0 0 1 20 0zm-6.5 0a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0z"/>
-                      <path d="M44 56a10 10 0 1 1-20 0 10 10 0 0 1 20 0zm-6.5 0a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0z"/>
-                      <path d="M111 56a10 10 0 1 1-20 0 10 10 0 0 1 20 0zm-6.5 0a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0z"/>
+                    <g class="rig-body" stroke="#081530" stroke-width="3" stroke-linejoin="round">
+                      <path fill="url(#rig-blue)" d="m8 101 7-10 42-5 3-66Q60 9 73 10L119 14Q131 15 141 35L160 82H190L206 93 204 112 158 116 147 101 119 101 109 118H67L61 101Z"/>
+                      <path d="M59 85 61 19Q62 12 71 12L96 23 96 87" fill="#102676"/>
+                      <path d="M64 17 87 27 89 32 64 26Z" fill="#2154da" stroke="none"/>
+                      <path fill="#cadff6" stroke="none" d="M68 40 85 37 85 44 68 47Z"/>
+                      <use href="#rig-pipe" transform="translate(142 6) scale(.83 .8)"/>
+                      <path fill="url(#rig-fire)" d="M87 52C76 58 76 48 65 54 74 53 73 64 84 62 76 70 70 62 63 69 75 65 70 82 90 75L92 50Z" stroke="none"/>
+                      <path fill="#142886" d="m99 41 6-10 40 3 12 32-52 28h-9Z"/>
+                      <path fill="#020e2e" stroke="url(#rig-steel)" stroke-width="4" d="m106 39 38 3 9 21-45-3Z"/>
+                      <path fill="#d2f3ff" stroke="none" d="m110 41 12 1 11 19-4-1Zm29 3 5 .4 6 14Z"/>
+                      <path fill="#203eb0" stroke="#d7edff" stroke-width="2.7" d="m93 38 8-11 38 3 11 10-42-3Z"/>
+                      <path d="M104 29h32" stroke="#ffba52" stroke-width="3.5" stroke-dasharray="4 6"/>
+                      <path fill="url(#rig-fire)" d="M102 57 161 61 199 67 202 99 153 103 107 88Z"/>
+                      <path d="M164 65 183 66 155 62 122 60Z" fill="#ffd6a8" stroke="none"/>
+                      <path d="M153 75C137 81 140 63 120 67 129 72 118 77 104 66L104 80Q118 89 136 81C120 82 133 66 153 75" fill="#152078" stroke="none"/>
+                      <path d="M69 94Q80 82 99 89L117 96 110 112H68Z" fill="#0b1c59"/>
+                      <path d="M7 107Q7 91 19 90L61 89Q68 89 70 100L65 105Q54 85 37 103 24 83 7 107Z" fill="#df2025"/>
+                      <rect x="64" y="98" width="46" height="17" rx="6.5" fill="url(#rig-steel)"/>
+                      <path d="M74 98V115M92 98V115"/>
+                      <use href="#rig-pipe" transform="translate(90 1)"/>
+                      <path fill="url(#rig-blue)" d="M107 110Q109 83 131 83 148 83 157 100H213L207 88 199 84 163 88 150 88Q118 66 107 91Z"/>
+                      <path fill="#ec2219" stroke="none" d="M109 100Q121 69 149 88 120 76 109 102"/>
+                      <path d="M160 66 199 68 202 103 162 101Z" fill="#10233e" stroke="url(#rig-chrome)" stroke-width="5"/>
+                      <path d="M166 69 168 99M173 69 175 99M180 70 182 99M187 70 189 99M194 70 196 99" stroke="#b6cadd" stroke-width="3.1"/>
+                      <rect x="142" y="88" width="17" height="9.5" rx="4" fill="#fffde7" stroke-width="2"/>
+                      <rect x="203" y="88" width="10" height="9.5" rx="3" fill="#fffde7" stroke-width="2"/>
+                      <path d="M151 102 215 103 215 120 157 122Z" fill="url(#rig-chrome)"/>
+                      <path d="M156 105H213" fill="none" stroke="#ecf8ff" stroke-width="2"/>
+                      <path d="M161 118H214" stroke="#577796" stroke-width="2" stroke-dasharray="3 5"/>
                     </g>
                   </svg>
                 </span>
@@ -303,24 +339,70 @@
 
     <section class="wrap facts" id="benefits" aria-label="Почему выбирают Тракпропуск">
       <div class="fact">
-        <strong><span>200&nbsp;000</span><em>+</em></strong>
+        <div class="fact-title">
+          <svg class="icon fact-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path class="permit-back" d="M5 22H4a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h14a2 2 0 0 1 2 2" opacity=".58"/>
+            <g class="permit-page">
+              <rect x="6" y="7" width="20" height="19" rx="3" fill="#ecfbfa"/>
+              <path class="permit-rows" d="M11 12h10M11 16h6M11 20h3" pathLength="19"/>
+            </g>
+            <g class="permit-stamp">
+              <circle cx="23.5" cy="23" r="6.8" fill="#007f7c"/>
+              <path class="stamp-check" d="m20.6 23 2 2 3.9-4" stroke="white" pathLength="1"/>
+            </g>
+            <circle class="stamp-ripple" cx="23.5" cy="23" r="7" stroke="#0ac9b8" opacity="0"/>
+          </svg>
+          <strong>200&nbsp;000<em>+</em></strong>
+        </div>
         <p>Оформленных пропусков</p>
       </div>
       <div class="fact">
-        <strong><small>с</small> 2010</strong>
+        <div class="fact-title">
+          <svg class="icon fact-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="3" y="5.5" width="26" height="23.5" rx="4" fill="#ecfbfa"/>
+            <path d="M3 12h26M9.5 3v5M22.5 3v5"/>
+            <path d="M9 17.5h1.5m4.5 0h1.5m4.5 0h1.5M9 23h1.5m4.5 0h1.5" stroke-width="2.6"/>
+            <path class="date-check" d="m20 23 1.7 1.7 3.6-4" stroke="#00ada3" stroke-width="2.2" pathLength="1"/>
+            <defs><g id="date-sheet">
+              <path d="M3 12h26v13q0 4-4 4H7q-4 0-4-4Z" fill="#abf8ed"/>
+              <path d="M9 17.5h1.5m4.5 0h1.5m4.5 0h1.5M9 23h1.5m4.5 0h1.5m4.5 0h1.5" stroke-width="2.6"/>
+            </g></defs>
+            <use class="page-turn second" href="#date-sheet"/>
+            <use class="page-turn" href="#date-sheet"/>
+          </svg>
+          <strong><small>с</small> 2010</strong>
+        </div>
         <p>Работаем с перевозчиками</p>
       </div>
       <div class="fact">
-        <strong>24<em>/</em>7</strong>
+        <div class="fact-title">
+          <svg class="icon fact-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="13" fill="#ecfbfa"/>
+            <path d="M16 3v2M3 16h2M16 27v2M27 16h2" opacity=".75"/>
+            <path d="m16 16 5.7 3.4"/>
+            <path class="fact-hand" d="M16 16V9" stroke-width="2.4"/>
+            <circle cx="16" cy="16" r="1.85" fill="#00b6a9" stroke="none"/>
+          </svg>
+          <strong>24<em>/</em>7</strong>
+        </div>
         <p>Поддержка клиентов</p>
       </div>
       <div class="fact warranty">
-        <svg class="icon" aria-hidden="true"><use href="#shield"/></svg>
-        <div><strong>12 месяцев гарантии</strong>
-        <p>Если пропуск аннулируют, исправим бесплатно</p></div>
+        <div class="fact-title">
+          <svg class="icon fact-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <defs><path id="guard" d="M12 2c2 2 5.5 3.4 9 3.9v5.5c0 4.7-3.6 8.5-9 10.6-5.4-2.1-9-5.9-9-10.6V5.9C6.5 5.4 10 4 12 2Z"/></defs>
+            <use class="guard-wave" href="#guard"/>
+            <use class="guard-wave second" href="#guard"/>
+            <g class="guard-core">
+              <use href="#guard"/>
+              <path class="guard-check" d="m8 12 2.8 2.8L16 9.5" pathLength="1"/>
+            </g>
+          </svg>
+          <strong>12 <span>месяцев<br>гарантии</span></strong>
+        </div>
+        <p>Если пропуск аннулируют, исправим бесплатно</p>
       </div>
     </section>
-
     <section class="risk wrap" id="control" aria-labelledby="risk-title">
       <div class="risk-photo" aria-hidden="true">
         <div class="camera-shot">
@@ -365,12 +447,6 @@
             <img src="assets/city.webp" width="1254" height="1254" loading="lazy" decoding="async" alt="">
             <svg class="roads" viewBox="0 0 1254 1254" focusable="false">
               <defs>
-                <linearGradient id="van-glass" x2="0.7" y2="1">
-                  <stop stop-color="#44687b"/><stop offset="1" stop-color="#102938"/>
-                </linearGradient>
-                <linearGradient id="van-metal" x2="0.45" y2="1">
-                  <stop stop-color="#e1e9ed"/><stop offset="1" stop-color="#8a9eae"/>
-                </linearGradient>
                 <filter id="road-shadow" x="-25%" y="-30%" width="150%" height="170%">
                   <feGaussianBlur stdDeviation="3"/>
                 </filter>
@@ -384,8 +460,13 @@
                 <use class="route-fill" href="#drive-mkad"/>
                 <use class="route-dashes" href="#drive-mkad"/>
               </g>
-              <g id="route-truck"></g>
+              <g id="route-shadow" fill="#05172c" filter="url(#road-shadow)">
+                <rect x="-86" y="-25" width="172" height="50" rx="14" opacity=".39"/>
+                <ellipse cx="-56" rx="31" ry="28" opacity=".48"/>
+                <ellipse cx="54" rx="18" ry="28" opacity=".48"/>
+              </g>
             </svg>
+            <canvas id="route-truck" width="320" height="320"></canvas>
           </div>
           <div class="city-labels" role="group" aria-label="Выберите кольцо на схеме">
             <button type="button" data-place-choice="mkad" aria-pressed="true">МКАД</button>
@@ -396,8 +477,9 @@
         <div class="plan-result">
           <div aria-live="polite" aria-atomic="true">
             <strong id="plan-answer">Пропуск МКАД</strong>
+            <span class="plan-unit"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><span id="plan-rate"></span></span>
           </div>
-          <a class="button button-dark" data-request="route" href="#contacts" aria-haspopup="dialog">Узнать стоимость <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+          <a class="button button-dark" data-request="route" href="#prices" aria-haspopup="dialog">Рассчитать <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
         </div>
         <noscript><a class="text-action" href="#contacts">Подобрать зону со специалистом</a></noscript>
       </div>
@@ -489,7 +571,10 @@
             <label data-paper="represented" hidden><input type="checkbox"><span>Полномочия представителя <small>Например, доверенность на подачу заявления</small></span></label>
           </div>
           <p class="paper-note">Для электрогрузовика без установленного экологического класса понадобится ПТС или выписка из&nbsp;ЭПТС. Точный комплект зависит от&nbsp;цели поездки.</p>
-          <button type="button" id="copy-list" class="text-action"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg> <span aria-live="polite">Скопировать список</span></button>
+          <div class="paper-actions">
+            <button type="button" id="copy-list" class="text-action"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg> <span aria-live="polite">Скопировать список</span></button>
+            <a class="text-action" href="#prices" data-request="price" aria-haspopup="dialog">К расчёту <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+          </div>
           <textarea id="doc-fallback" hidden readonly aria-label="Текст списка документов"></textarea>
         </div>
       </div>
@@ -512,9 +597,11 @@
         </div>
         <div class="rnis-art" aria-hidden="true">
           <img src="assets/rnis.svg" width="840" height="660" loading="lazy" decoding="async" alt="">
+          <img class="network-glow" src="assets/rnis-glow.svg" width="840" height="660" loading="lazy" decoding="async" alt="">
           <div class="tracker-entry">
             <div class="tracker-pulse"><img src="assets/rnis-pin.svg" width="840" height="660" loading="lazy" decoding="async" alt=""></div>
           </div>
+          <span class="tracker-hit"></span>
         </div>
       </div>
     </section>
@@ -645,10 +732,12 @@
   </dialog>
 
   <dialog id="request-dialog" class="dialog request-dialog" aria-labelledby="request-title">
-    <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
     <div class="calc-layout">
-      <div class="calc-choices">
+      <div class="calc-top">
+        <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
         <h2 id="request-title">Оформить пропуск</h2>
+      </div>
+      <div class="calc-choices">
         <fieldset>
           <legend>Зона действия</legend>
           <div class="segments">
