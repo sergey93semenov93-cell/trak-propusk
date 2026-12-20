@@ -8,6 +8,11 @@
   const menu = one('#mobile-menu');
   const menuButton = one('.menu-toggle');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const requisites = one('#requisites');
+  requisites.addEventListener('toggle', () => {
+    if (requisites.open) requisites.scrollIntoView({block:'start',behavior:reduceMotion.matches ? 'instant' : 'smooth'});
+  });
+  if (location.hash === '#requisites') requisites.open = true;
   const hero = one('#top');
   const scene = one('.hero-scene');
   const planner = one('#route');
@@ -118,7 +123,7 @@
         enter.unobserve(entry.target);
       }
     });
-    all('.risk, .planner, .work-photo, .timeline li, .faq-intro, .office').forEach(el => enter.observe(el));
+    all('.risk, .planner, .work-photo, .timeline li, .faq-intro, .office, .coupon, .fleet-panel, .gift-link').forEach(el => enter.observe(el));
 
     // Drop the pin back onto the route each time it returns to view.
     const tracking = new IntersectionObserver(([entry]) => {
@@ -333,6 +338,11 @@
   const addRoute = one('#add-route');
   const routeLines = one('#route-lines');
   const fleet = one('#large-fleet');
+  const directPayment = one('#direct-payment');
+  const reviewSites = all('input[name="review-site"]');
+  const discounts = one('#trip-discounts');
+  const clientChoice = one('#client-choice');
+  const fleetRows = all('.fleet-rates tbody tr');
   const form = one('#callback-form');
   const phone = one('#lead-phone');
   const firstName = one('#lead-name');
@@ -353,8 +363,12 @@
     return {zone:checked('zone'), term, period:tripTime, count:quantity(trucks),
       ...(term === 'short' ? {days:quantity(days)} : {})};
   }
+  function pricing() {
+    return {client:checked('client'), largeFleet:fleet.checked, directPayment:directPayment.checked,
+      reviewSites:reviewSites.filter(field => field.checked).map(field => field.value)};
+  }
   function selection() {
-    return {items:directCall ? [] : items, client:checked('client'), largeFleet:!directCall && fleet.checked};
+    return directCall ? {items:[],client:checked('client')} : {items,...pricing()};
   }
   function renderRoutes() {
     routeLines.hidden = items.length < 2;
@@ -401,28 +415,39 @@
     selectLine(items.length-1);
     request.scrollTop = Math.max(0,routeLines.offsetTop + routeLines.offsetHeight - 174);
   });
-  fleet.addEventListener('change', updateMessage);
+  for (const control of [fleet,directPayment,...reviewSites]) control.addEventListener('change',updateMessage);
+  discounts.addEventListener('toggle', () => {
+    if (discounts.open && request.open && request.dataset.step === 'trip') {
+      const gap = discounts.getBoundingClientRect().top - one('.calc-dock').getBoundingClientRect().bottom - 6;
+      if (gap > 0) request.scrollBy({top:gap,behavior:reduceMotion.matches ? 'instant' : 'smooth'});
+    }
+  });
 
   function updateMessage() {
     const item = currentLine();
     items[activeLine] = item;
     const {term,zone} = item;
-    const summary = permitPrices.order(items,fleet.checked);
-    const unit = permitPrices.tariffs[term];
+    const options = pricing();
+    const summary = permitPrices.order(items,options);
+    const unit = term === 'year' ? summary.annualUnit : permitPrices.tariffs.short;
     one('#day-quantity').hidden = term === 'year';
     for (const field of [trucks,days]) {
       one('[data-delta="-1"]',field.parentNode).disabled = quantity(field) <= 1;
       one('[data-delta="1"]',field.parentNode).disabled = quantity(field) >= Number(field.max);
     }
-    const showFleet = fleet.checked || summary.count > 1 || items.length > 1;
-    fleet.parentElement.hidden = !showFleet || summary.count > permitPrices.fleetLimit;
+    fleet.parentElement.hidden = summary.count > permitPrices.fleetLimit && !fleet.checked;
+    for (const row of fleetRows) {
+      const active = !summary.negotiated && summary.annualCount >= Number(row.dataset.min) &&
+        summary.annualCount <= Number(row.dataset.maxCount);
+      for (const cell of all('button',row)) cell.classList.toggle('selected-rate', active && cell.dataset.fleetType === options.client);
+    }
     const hint = [zones[zone].name,periods[tripTime].message,term === 'year' ? 'Годовой' : 'Разовый'].join(' · ');
     planRate.textContent = summary.negotiated ? 'Цена по запросу' : money(unit) + ' за авто';
     planRate.parentElement.title = hint;
     planRate.parentElement.setAttribute('aria-label',hint + ' · ' + planRate.textContent);
     planIcon.setAttribute('href', {day:'#sun',night:'#moon',all:'#clock'}[tripTime]);
     for (const tile of all('[data-rate]')) {
-      if (tile.dataset.rate === term) tile.setAttribute('aria-current','true');
+      if (tile.dataset.rate === term && (term === 'short' || options.client === 'person')) tile.setAttribute('aria-current','true');
       else tile.removeAttribute('aria-current');
     }
     const total = one('#quote-total');
@@ -434,13 +459,37 @@
         total.animate([{ transform:'translateY(4px)',opacity:.68 },{ transform:'none',opacity:1 }],{duration:215,easing:'ease-out'});
       }
     }
-    one('#quote-math').textContent = summary.negotiated ? 'Для парка свыше 50 машин' :
-      items.length > 1 ? 'За оформление для ' + summary.count + ' авто' :
-      item.count > 1 ? money(unit) + ' × ' + item.count + ' авто' :
-      term === 'year' ? 'Два разовых в подарок' : 'За оформление на 1 авто';
+    const extras = summary.paymentSaving + summary.bonus;
+    const extraTotal = one('#extra-total');
+    extraTotal.classList.toggle('applied',extras>0);
+    extraTotal.textContent = summary.negotiated ? 'По согласованию' : extras ? '−' + money(extras) :
+      'до ' + money(permitPrices.paymentDiscount + permitPrices.reviewDiscount*reviewSites.length);
+    const saving = one('#quote-saving');
+    saving.hidden = !summary.savings;
+    if (summary.savings) {
+      const amount = 'Выгода ' + money(summary.savings);
+      if (saving.textContent !== amount && request.open && !reduceMotion.matches) {
+        saving.animate?.([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1.06)',offset:.6},{transform:'scale(1)'}],
+          {duration:395,easing:'ease-out'});
+      }
+      saving.textContent = amount;
+      saving.setAttribute('aria-label','Ваша экономия ' + money(summary.savings));
+    }
+    const tax = options.client === 'company' ? 'с НДС' : options.client === 'ip' ? 'без НДС' : '';
+    const formula = summary.negotiated ? 'Для парка свыше 50 машин' :
+      summary.annualCount && summary.shortCount ?
+        money(summary.annualUnit) + ' × ' + summary.annualCount + ' + ' + money(permitPrices.tariffs.short) + ' × ' + summary.shortCount :
+      summary.count === 1 && !extras && term === 'short' ? '1–10 дней по одной цене' :
+      summary.count === 1 && !extras && !tax ? 'Два разовых в подарок' :
+      money(unit) + ' × ' + summary.count + ' авто' + (tax && term==='year' ? ' ' + tax : '');
+    one('#quote-math').textContent = formula + (!summary.negotiated && extras ? ' − ' + money(extras) : '');
     renderRoutes();
-    one('#quote-caption').textContent = directCall ? 'Оставьте телефон, чтобы обсудить поездку с менеджером.' :
-      items.map(permitPrices.routeText).join('\n');
+    const detail = [clientLabels[options.client],summary.annualCount ? tax : '',options.directPayment ? 'Карта или наличные' : ''];
+    const notes = [detail.filter(Boolean).join(' · '),...items.map(permitPrices.routeText)];
+    if (summary.fleetSaving) notes.push('Скидка за парк ' + money(summary.fleetSaving) + ' уже в цене.');
+    if (summary.annualCount) notes.push('К годовому — два разовых в подарок.');
+    if (summary.bonus) notes.push('Скидку за отзывы ' + (summary.negotiated ? '' : money(summary.bonus) + ' ') + 'подтвердит менеджер.');
+    one('#quote-caption').textContent = directCall ? 'Оставьте телефон, чтобы обсудить поездку с менеджером.' : notes.join('\n');
     const greeting = directCall ? 'Здравствуйте! Нужна консультация по пропуску в Москву.' :
       'Здравствуйте! Помогите оформить пропуск в Москву.\n' + permitPrices.requestText(selection());
     whatsapp.href = baseURL + '?text=' + encodeURIComponent(greeting);
@@ -455,6 +504,7 @@
     one('.quick-channels',request).hidden = !(trip || contact);
     form.hidden = !contact;
     one('#quote-panel').hidden = directCall || (!trip && !contact);
+    clientChoice.hidden = !trip && !(contact && directCall);
     returnToTrip.hidden = !contact || directCall;
     one('#attach-route').hidden = !directCall;
     one('.calc-progress',request).hidden = directCall || (!trip && !contact);
@@ -478,7 +528,8 @@
     if (zoneDialog.open) zoneDialog.close();
     if (sending) { openDialog(request); return; }
     directCall = source === 'callback';
-    if (source === 'fleet') fleet.checked = true;
+    if (source === 'fleet') { fleet.checked = true; pick('term','year'); }
+    if (source === 'payment') { directPayment.checked = true; discounts.open = false; }
     pick('zone', zone);
     if (zone !== routeZone) chooseStop(zone,false);
     updateMessage();
@@ -504,7 +555,7 @@
     sending = true;
     leadError.hidden = true;
     const lead = {...selection(), phone:number, name, consent:true};
-    const controls = all('input,button',form).concat(returnToTrip);
+    const controls = all('input,button',form).concat(returnToTrip,...all('input',clientChoice));
     for (const control of controls) control.disabled = true;
     form.setAttribute('aria-busy','true');
     one('span',sendLead).textContent = 'Отправляем…';
@@ -527,6 +578,11 @@
       document.dispatchEvent(new Event('callback_sent'));
       phone.value = firstName.value = '';
       consent.checked = false;
+      if (!directCall) {
+        for (const field of [directPayment,...reviewSites]) field.checked = false;
+        discounts.open = false;
+        updateMessage();
+      }
       revision = null;
       showStep('done');
     } catch {
@@ -739,8 +795,21 @@
       return;
     }
     if (link.dataset.rate) pick('term',link.dataset.rate);
+    if (link.hasAttribute('data-personal')) { pick('client','person'); setApplicant('person'); }
     showQuote(link.dataset.request, link.dataset.request === 'selected' ? selectedZone : routeZone);
   }));
+  for (const cell of all('[data-fleet-type]')) cell.addEventListener('click', () => {
+    const row = cell.closest('tr');
+    const lower = Number(row.dataset.min);
+    const upper = Number(row.dataset.maxCount);
+    const others = items.reduce((sum,line,index) => index !== activeLine && line.term === 'year' ? sum+line.count : sum,0);
+    if (others+quantity(trucks) < lower || others+quantity(trucks) > upper) trucks.value = Math.max(1,lower-others);
+    fleet.checked = false;
+    pick('term','year');
+    pick('client',cell.dataset.fleetType);
+    setApplicant(cell.dataset.fleetType);
+    showQuote('price',routeZone);
+  });
   function refreshPrices(period) {
     for (const button of all('[data-rate-light]')) {
       button.setAttribute('aria-pressed',String(button.dataset.rateLight === period));

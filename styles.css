@@ -1654,9 +1654,11 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 }
 
 /* Два коротких шага. На узком экране расчёт остаётся в том же потоке. */
-.request-dialog { --inset: 28px; width: 496px; padding: 0; scroll-padding-top: 76px }
+.request-dialog { --inset: 28px; width: 496px; padding: 0; scroll-padding-top: 175px }
+.calc-dock { position:sticky; top:0; z-index:4; background:white; padding-bottom:7px; margin-bottom:-7px }
+.calc-dock .quote-panel { margin-inline:var(--inset) }
 .calc-top {
-  position: sticky; z-index: 4; top: 0; padding: 20px var(--inset) 15px;
+  padding: 20px var(--inset) 15px;
   background: white; display: flex; align-items: center; gap: 12px;
 }
 .calc-top #request-title { font-size: 27px; letter-spacing: -.045em; outline: none; margin: 0 }
@@ -1702,7 +1704,7 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 #route-lines button:hover,.calc-back:hover,.quick-channels a:hover,.check-chats a:hover,.calc-top .close:hover { background:#e2eef2; color:#04455d }
 .request-dialog .button { min-height:50px; font-weight:630; border:0 }
 .request-dialog :disabled { cursor:default }
-#quote-caption { color:#374f67; line-height:1.55; letter-spacing:-.01em; font-size:14px; white-space:pre-line; margin-top:12px; overflow:auto; max-height:120px }
+#quote-caption { color:#374f67; line-height:1.45; letter-spacing:-.01em; font-size:14px; white-space:pre-line; margin-top:12px; overflow-wrap:anywhere }
 .lead-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:17px }
 .lead-field span { color:#63758a; font-size:12px; font-weight:430 }
 .lead-field input { border:1px solid #d5dfe6; border-radius:11px; width:100%; display:block; font-size:16px; line-height:1.25; color:var(--ink); min-height:48px; margin-top:7px; padding:10px 12px; background:#fbfdff; font-weight:480; letter-spacing:0 }
@@ -1988,6 +1990,25 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 .contact-whatsapp b { font-weight:560 }
 .contact-callback { color:var(--accent); margin-top:18px; border-bottom:1px solid #27e9de66; padding-bottom:3px }
 .contact-callback:hover { color:white }
+.requisites { border-block: 1px solid #ffffff25; margin-bottom:22px; color:#eff6fc }
+.requisites summary { display:flex; align-items:center; gap:11px; list-style:none; padding-block:19px; font-size:16px; font-weight:550; letter-spacing:-.02em }
+.requisites summary::-webkit-details-marker { display:none }
+.requisites summary .icon { width:21px; height:21px; color:var(--accent) }
+.requisites summary .icon:last-child { margin-left:auto; transition:transform .32s var(--ease) }
+.requisites[open] summary .icon:last-child { transform:rotate(45deg) }
+.requisites summary:hover,.requisites a { color:var(--accent) }
+.requisite-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 6%; padding:10px 0 25px; line-height:1.46 }
+.requisite-grid h3 { margin:0 0 8px; font-size:19px; font-weight:575; letter-spacing:-.02em }
+.requisite-grid dl { margin:0; font-size:14px; letter-spacing:-.01em }
+.requisite-grid dl>div { display:grid; grid-template-columns:36% minmax(0,1fr); gap:4px 14px; padding:9px 0; border-top:1px solid #ffffff14 }
+.requisite-grid dt { color:#aac0d4 }
+.requisite-grid dd { margin:0; font-variant-numeric:tabular-nums; user-select:all; overflow-wrap:anywhere }
+@media(max-width:960px) { .requisite-grid { grid-template-columns:minmax(0,1fr); gap:22px } }
+@media(max-width:520px) {
+  .requisite-grid dl>div { grid-template-columns:minmax(0,1fr); gap:2px }
+  .requisite-grid div:first-child dl>div:nth-child(-n+4) { grid-template-columns:25% minmax(0,1fr) }
+  .requisite-grid dt { font-size:13px }
+}
 .footer-privacy { font-size:13px; color:#c6d6e5; padding-bottom:20px }
 .footer-privacy button { text-decoration:underline; text-underline-offset:3px }
 @media (min-width:951px) and (max-width:1160px) {
@@ -2023,6 +2044,205 @@ html.dialog-open, html.menu-open { overflow: hidden; background: var(--dark) }
 #stats-notice button { color: #062032; background: var(--accent); padding: 11px 15px; font-size: 14px; border-radius: 12px; font-weight: 580 }
 #stats-notice :focus-visible { outline-color: white }
 @media (max-width: 420px) { #stats-notice { padding: 15px } #stats-notice button { padding: 10px } }
+
+/* Скидки на оформление. Размер и цвет подчёркивают величину и условие. */
+.gift-link { position:relative; display:inline-flex; align-items:center; gap:7px; color:#ffe192; font-weight:580; margin-top:5px; letter-spacing:-.025em }
+.gift-link .icon { width:1.13em; height:1.13em; transform-origin:50% 88% }
+.gift-link:hover { color:#fff1b7 }
+.prices { background:radial-gradient(ellipse at 2% 99%,#0b4756,transparent 58%),linear-gradient(110deg,#081a30,#0a2740) }
+.prices-inner { grid-template-columns:minmax(0,39fr) minmax(0,55fr); column-gap:6% }
+.prices-intro > p { margin:17px 0 23px }
+.prices-intro .button { min-height:54px }
+.coupons { display:grid; gap:15px; margin-top:31px; min-width:0 }
+.coupon {
+  --punch:8px;
+  position:relative; isolation:isolate; display:grid; align-content:center; min-width:0;
+  padding:clamp(18px,1.66vw,28px) clamp(22px,2vw,34px); border-radius:20px; overflow:hidden;
+  color:#071e32; letter-spacing:-.02em;
+  mask:radial-gradient(circle at 0 50%,transparent calc(var(--punch) - .7px),#000 var(--punch)) left/51% 100% no-repeat,
+       radial-gradient(circle at 100% 50%,transparent calc(var(--punch) - .7px),#000 var(--punch)) right/51% 100% no-repeat;
+  transition:transform .38s var(--ease);
+}
+.coupon::before {
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:1; transform:translateX(-120%);
+  background:linear-gradient(111deg,transparent 34%,#ffffff24 41%,#ffffff77 48%,#ffffff10 55%,transparent 62%);
+}
+.pay-coupon {
+  background:radial-gradient(ellipse at 8% 0%,#fff0c1 1%,transparent 62%),linear-gradient(116deg,#ffe499 14%,#ffbe53 85%);
+  box-shadow:inset 0 1px 1px #fffa;
+}
+.pay-copy { width:71%; display:grid; justify-items:start; gap:6px; font-size:clamp(14px,1.08vw,17px); line-height:1.36; font-weight:490; text-wrap:balance }
+.pay-copy strong,.review-heading strong { font-weight:715; font-size:clamp(33px,3.15vw,56px); letter-spacing:-.065em; line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums }
+.pay-art { position:absolute; width:31%; max-width:168px; right:3.5%; top:50%; transform:translateY(-50%); overflow:visible; filter:drop-shadow(0 10px 8px #82421240) }
+.pay-art g { transform-origin:center; transform-box:fill-box; transition:transform .6s var(--ease) }
+.card-back { transform:translateY(-2px) rotate(12deg) }
+.card-front { transform:translateY(3px) rotate(-13deg) }
+.pay-coupon:is(:hover,:focus-visible) .card-back { transform:translate(5px,-8px) rotate(19deg) }
+.pay-coupon:is(:hover,:focus-visible) .card-front { transform:translate(-5px,6px) rotate(-21deg) }
+.pay-coupon:focus-visible { outline-offset:-6px; outline:3px solid #071e32 }
+.pay-apply { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:670; margin-top:13px }
+.pay-apply .icon { width:17px; height:17px; transition:transform .3s var(--ease) }
+.pay-coupon:hover .pay-apply .icon { transform:translateX(5px) }
+.review-coupon { background:radial-gradient(ellipse at 100% 0%,#66f8e9 0%,transparent 70%),linear-gradient(122deg,#bcf9ee,#78e4de) }
+.review-heading { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between; font-size:clamp(15px,1.25vw,21px); font-weight:650; letter-spacing:-.035em }
+.review-heading strong { font-size:clamp(27px,2.4vw,44px); transform-origin:100% 60% }
+.review-links { margin-block:14px 11px; display:grid; gap:6px }
+.review-links a { display:flex; align-items:center; gap:9px; font-size:clamp(14px,1.06vw,17px); font-weight:540; border-radius:12px; padding:9px 13px; background:#fff9; min-height:42px; transition:transform .35s var(--ease),background .25s }
+.review-links a:hover,.review-links a:focus-visible { background:white; transform:translateY(-2px) }
+.review-links svg { width:22px; height:22px; flex:none }
+.review-links .icon { width:16px; height:16px; margin-left:3px }
+.review-links b { margin-left:auto; font-weight:680; color:#00665f; letter-spacing:-.035em }
+.review-caption,.coupon-rules { font-size:13px; line-height:1.42; color:#174754; letter-spacing:-.01em }
+.coupon-rules { margin-top:6px }
+.coupon-rules summary,.trip-discounts summary { display:flex; align-items:center; gap:7px; list-style:none; font-weight:620; color:#082b37 }
+.coupon-rules summary { width:fit-content; min-height:25px }
+.coupon-rules summary::-webkit-details-marker,.trip-discounts summary::-webkit-details-marker { display:none }
+.coupon-rules .icon,.trip-discounts summary .icon:last-child { width:16px; height:16px; transition:transform .32s var(--ease) }
+.coupon-rules[open] .icon,.trip-discounts[open] summary .icon:last-child { transform:rotate(45deg) }
+.coupon-rules > div { margin-block:5px 3px }
+.fleet-panel { margin-top:20px; padding-top:21px; border-top:1px solid var(--line) }
+.fleet-heading { display:flex; flex-wrap:wrap; gap:9px; align-items:center; justify-content:space-between }
+.fleet-heading h3 { margin:0; font-size:clamp(19px,1.55vw,26px); font-weight:645; letter-spacing:-.035em }
+.fleet-badge { display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:20px; background:#d3fbef; color:#00625b; font-size:13px; font-weight:600; letter-spacing:-.02em }
+.fleet-badge .icon { width:17px; height:17px }
+.fleet-rates { margin-top:13px; border-collapse:collapse; width:100%; table-layout:fixed; font-size:clamp(14px,1.14vw,18px); font-variant-numeric:tabular-nums; letter-spacing:-.027em }
+.fleet-rates th,.fleet-rates td { text-align:right; padding:0; border:0 }
+.fleet-rates th:first-child { width:24%; text-align:left; padding-left:8px }
+.fleet-rates tr { border-bottom:1px solid #e6edf2 }
+.fleet-rates thead th { padding:7px 8px 10px; font-weight:550; color:#455d74; font-size:.9em; letter-spacing:-.01em }
+.fleet-rates tbody th { color:#40556a; font-weight:500; line-height:1.2 }
+.fleet-rates tbody button { width:100%; min-height:42px; text-align:right; padding:7px 8px; border-radius:9px; font-weight:630; letter-spacing:inherit; transition:background .22s,color .22s }
+.fleet-rates tbody tr:last-child button { color:#00706c }
+.fleet-rates button:is(:hover,:focus-visible,.selected-rate) { background:#dbf8f2; color:#005754 }
+.fleet-rates button:focus-visible { outline-offset:-3px }
+.fleet-panel .fleet-link { margin:0; padding:16px 0 9px; border-top:0 }
+.fleet-link:hover .icon { transform:translateX(3px) }
+.rate-disclaimer { color:#4e6278 }
+@media(max-width:1100px) and (min-width:951px) {
+  .prices-inner { grid-template-columns:40% 56%; gap:4% }
+  .rates-card { padding:22px }
+  .rate-option { padding-inline:13px; gap:10px }
+  .rate-option span { font-size:17px }
+  .review-heading strong { font-size:25px }
+  .review-heading { font-size:15px }
+}
+@media(max-width:950px) {
+  .prices-inner { grid-template-columns:minmax(0,1fr) }
+  .coupons { grid-row:6; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:0; align-items:start }
+  .pay-coupon { min-height:249px }
+  .prices-intro > p { margin:-12px 0 0 }
+  .prices-intro > .button { grid-row:5 }
+}
+@media(max-width:720px) {
+  .coupons { grid-template-columns:minmax(0,1fr) }
+  .pay-coupon { min-height:0 }
+  .pay-art { max-width:132px }
+  .coupon { border-radius:17px }
+}
+@media(max-width:570px) {
+  .fleet-heading { gap:8px }
+  .fleet-heading h3 { font-size:17px }
+  .fleet-badge { padding:5px 8px; font-size:12px }
+  .fleet-panel { margin-top:14px; padding:16px 2px 0 }
+  .fleet-rates { margin-top:10px; font-size:14px }
+  .fleet-rates thead th:not(:first-child) span { display:block }
+  .fleet-rates th:first-child { padding-left:3px }
+  .fleet-rates thead th,.fleet-rates tbody button { padding-inline:4px }
+  .fleet-rates tbody button { min-height:41px }
+  .fleet-panel .fleet-link { padding:13px 0 7px }
+  .rates-card .rate-option span { line-height:1.2 }
+  .rate-option strong { white-space:nowrap }
+}
+@media(max-width:370px) {
+  .coupon { padding-inline:17px }
+  .pay-copy { width:66% }
+  .pay-art { width:29%; right:3% }
+  .review-heading { gap:6px; font-size:14px }
+  .review-heading strong { font-size:23px }
+  .gift-link { font-size:14px }
+}
+
+.quote-summary { display:flex; flex-wrap:wrap; gap:5px 12px; align-items:center }
+#quote-math { margin:0; flex:1 0 100%; text-wrap:pretty; text-shadow:0 1px 5px #071d34 }
+#quote-saving { align-self:center; font-size:14px; font-weight:680; letter-spacing:-.03em; line-height:1.15; color:var(--ink); background:linear-gradient(112deg,#ffedaa,#ffc957); padding:6px 9px; border-radius:9px; box-shadow:0 2px 6px #091c3440 }
+#client-choice { margin-top:11px }
+.request-dialog[data-step="contact"]:has(#quote-panel[hidden]) { scroll-padding-top:75px }
+@media(max-height:495px) {
+  .request-dialog { scroll-padding-top:116px }
+  .calc-dock .quote-summary { padding-block:8px }
+  .calc-dock #quote-total { font-size:23px }
+  .calc-dock #quote-math { display:none }
+}
+.request-dialog fieldset { min-width:0 }
+.request-dialog .trip-extra { gap:0 8px; margin-block:3px; justify-content:space-between }
+.request-dialog .trip-extra > * { min-height:36px }
+.trip-discounts { overflow:hidden; border-radius:11px; background:#fff6dd; margin-bottom:12px; color:#14283f }
+.trip-discounts[open] { background:#fffaef; box-shadow:inset 0 0 0 1px #ffdc84 }
+.trip-discounts summary { padding:9px 13px; font-size:14px; letter-spacing:-.015em; min-height:40px }
+.trip-discounts summary:focus-visible { outline-offset:-3px }
+.trip-discounts summary .icon { width:20px; height:20px }
+.trip-discounts summary b { font-size:13px; font-weight:635; margin-left:auto; color:#885100 }
+.trip-discounts summary b.applied { color:#006557 }
+.discount-controls { margin:0 13px; padding:3px 0 12px; font-size:14px; letter-spacing:-.018em; border-top:1px solid #efdeb4 }
+.discount-controls label { display:flex; align-items:center; gap:9px; cursor:pointer; padding:8px 0; min-height:38px }
+.discount-controls label b { margin-left:auto; font-size:13px; color:#00675e; font-weight:625 }
+.discount-controls input { height:18px; width:18px; margin:0; accent-color:var(--accent-deep); flex:none }
+.request-dialog .discount-controls fieldset { margin-top:6px }
+.request-dialog .discount-controls legend { font-size:13px; margin:0 }
+.discount-controls p { font-size:12px; line-height:1.4; color:#4e5e6f; margin-top:6px }
+@media(max-width:530px) {
+  .request-dialog .trip-extra:has(.large-fleet:not([hidden])) { margin-block:5px; gap:0 7px; justify-content:space-between }
+  .large-fleet input { margin-inline:0 1px }
+  .request-dialog .trip-extra:has(.large-fleet:not([hidden])) > * { min-height:33px }
+  .request-dialog .trip-extra #add-route { font-size:12.5px }
+  .request-dialog .large-fleet { font-size:12px }
+  .quote-summary { gap:4px 9px }
+  #quote-saving { font-size:12px; padding:5px 7px }
+  .discount-controls { font-size:13px }
+  .trip-discounts { margin-bottom:10px }
+}
+@media(max-width:380px) {
+  #quote-saving { font-size:11.5px }
+  .discount-controls { font-size:12.5px; margin-inline:9px }
+  .discount-controls label { gap:6px }
+  .discount-controls label b { font-size:12px }
+  .trip-discounts summary { font-size:13px; padding-inline:10px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes foil {
+    0% { transform:translateX(-118%) }
+    30%,100% { transform:translateX(118%) }
+  }
+  @keyframes ticket-in {
+    from { opacity:.28; transform:translateY(17px) rotate(-1.6deg) }
+    to { opacity:1; transform:none }
+  }
+  @keyframes card-slide {
+    0%,100% { transform:translateY(3px) rotate(-13deg) }
+    14% { transform:translate(-7px,5px) rotate(-21deg) }
+    26% { transform:translate(1px,1px) rotate(-10deg) }
+    35% { transform:translateY(3px) rotate(-13deg) }
+  }
+  @keyframes stamp-in {
+    0% { opacity:0; transform:scale(1.38) rotate(-6deg) }
+    55% { opacity:1; transform:scale(.94) rotate(1deg) }
+    100% { opacity:1; transform:none }
+  }
+  @keyframes present {
+    0%,24%,100% { transform:none }
+    5% { transform:rotate(-13deg) }
+    10% { transform:translateY(-3px) rotate(10deg) }
+    16% { transform:rotate(-7deg) }
+  }
+  .coupon.arrived { animation:ticket-in .68s var(--ease) backwards }
+  .coupon.arrived::before { animation:foil 6.6s ease-in-out .18s infinite }
+  .review-coupon.arrived::before { animation-delay:1.45s }
+  .review-coupon.arrived .review-heading strong,.fleet-panel.arrived .fleet-badge { animation:stamp-in .57s var(--ease) .3s backwards }
+  .pay-coupon.arrived:not(:hover):not(:focus-visible) .card-front { animation:card-slide 6.6s ease-in-out .12s infinite }
+  .gift-link.arrived .icon,.review-coupon.arrived .review-links a>svg:first-child { animation:present 5.2s ease-in-out .5s infinite }
+  .review-coupon.arrived .review-links a:last-child>svg:first-child { animation-delay:.8s }
+  .requisites[open] .requisite-grid { animation:step-in .32s var(--ease) }
+}
 
 /* Motion is decorative. All information is available at rest. */
 @media (prefers-reduced-motion: no-preference) {

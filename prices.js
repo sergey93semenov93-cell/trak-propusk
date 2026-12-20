@@ -1,30 +1,59 @@
-/* Стоимость помощи с оформлением за машину. При заказе годового
-   два разовых включены. Зона и время рейса не меняют стоимость. */
+/* Общие для браузера и сервера тарифы за сопровождение оформления.
+   В скидку за парк входят только машины с годовым пропуском. */
 const permitPrices = (() => {
-  const tariffs = Object.freeze({short: 5000, year: 12000});
+  const tariffs = Object.freeze({short:5000, year:12000});
+  const fleetRates = [
+    {min:1, company:17000, ip:14000},
+    {min:6, company:16500, ip:13500},
+    {min:11, company:16000, ip:13000},
+    {min:46, company:14000, ip:12000}
+  ];
+  const reviews = {yandex:'Яндекс Карты',dgis:'2ГИС'};
+  const reviewDiscount = 300;
+  const paymentDiscount = 2000;
   const fleetLimit = 50;
-  function quote({zone, period, term, days, count}) {
+  const clients = {person:'Физлицо',ip:'ИП',company:'Юрлицо'};
+
+  function checkLine({zone,period,term,days,count}) {
     if (!['mkad','ttk','sk'].includes(zone) || !['day','night','all'].includes(period) ||
-        !Object.hasOwn(tariffs,term) || typeof term !== 'string' ||
-        !Number.isInteger(count) || count < 1 || count > 9999 ||
+        !['short','year'].includes(term) || !Number.isInteger(count) || count < 1 || count > 9999 ||
         (term === 'short' && (!Number.isInteger(days) || days < 1 || days > 10))) {
       throw new RangeError('Проверьте параметры расчёта');
     }
-    const unit = count > fleetLimit ? null : tariffs[term];
-    return { unit, total: unit === null ? null : unit * count };
   }
-  function order(items, largeFleet = false) {
-    if (!Array.isArray(items) || !items.length || items.length > 12 || typeof largeFleet !== 'boolean') {
+  function annualRate(count,client) {
+    if (client === 'person') return tariffs.year;
+    return fleetRates.findLast(row => row.min <= count)[client];
+  }
+  function order(items, {client='person',directPayment=false,reviewSites=[],largeFleet=false} = {}) {
+    if (!Array.isArray(items) || !items.length || items.length > 12 ||
+        typeof client !== 'string' || !Object.hasOwn(clients, client) ||
+        typeof directPayment !== 'boolean' || typeof largeFleet !== 'boolean' ||
+        !Array.isArray(reviewSites) || reviewSites.length > 2 || new Set(reviewSites).size !== reviewSites.length ||
+        reviewSites.some(site => typeof site !== 'string' || !Object.hasOwn(reviews, site))) {
       throw new RangeError('Проверьте состав заявки');
     }
-    let count = 0, sum = 0;
+    let annualCount=0, shortCount=0;
     for (const item of items) {
-      const row = quote(item);
-      count += item.count;
-      sum += row.total ?? 0;
+      checkLine(item);
+      if (item.term === 'year') annualCount += item.count;
+      else shortCount += item.count;
     }
+    const count = annualCount + shortCount;
     const negotiated = largeFleet || count > fleetLimit;
-    return {count, total: negotiated ? null : sum, negotiated};
+    const annualUnit = negotiated ? null : annualCount ? annualRate(annualCount,client) : 0;
+    const fleetSaving = negotiated ? 0 : (annualRate(1,client)-annualUnit)*annualCount;
+    const paymentSaving = directPayment ? paymentDiscount : 0;
+    const bonus = reviewSites.length * reviewDiscount;
+    const subtotal = negotiated ? null : annualUnit*annualCount + tariffs.short*shortCount;
+    const total = negotiated ? null : subtotal - paymentSaving - bonus;
+    const savings = negotiated ? null : fleetSaving + paymentSaving + bonus;
+    return {count,annualCount,shortCount,annualUnit,negotiated,
+      fleetSaving,paymentSaving,bonus,savings,subtotal,total};
+  }
+  function quote(item,options) {
+    const {annualUnit,total,negotiated} = order([item],options);
+    return {unit:negotiated ? null : item.term === 'year' ? annualUnit : tariffs.short,total};
   }
   function routeText(item) {
     const zone = {mkad:'МКАД', ttk:'ТТК', sk:'СК'}[item.zone];
@@ -35,15 +64,24 @@ const permitPrices = (() => {
   function rubles(amount) {
     return String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₽';
   }
-  function requestText({items, client, largeFleet}) {
-    const who = {person:'Физлицо',ip:'ИП',company:'Юрлицо'}[client];
+  function requestText({items, client, directPayment=false, reviewSites=[],largeFleet=false}) {
+    const who = clients[client];
     if (!items.length) return 'Консультация по пропускам. ' + who;
-    const {total, negotiated} = order(items,largeFleet);
-    return [
-      who, ...items.map(routeText),
-      negotiated ? 'Парк свыше 50 машин, цена по договорённости.' : 'Стоимость оформления — ' + rubles(total) + '.',
-      ...(items.some(item => item.term === 'year') ? ['При заказе годового — два разовых бесплатно.'] : [])
-    ].join('\n');
+    const calc = order(items,{client,directPayment,reviewSites,largeFleet});
+    const rows = [who, ...items.map(routeText)];
+    if (calc.negotiated) rows.push('Парк свыше 50 машин, цена по договорённости.');
+    if (!calc.negotiated && calc.shortCount) rows.push('Разовые — ' + rubles(tariffs.short) + ' за авто.');
+    if (calc.annualCount) {
+      const basis = client === 'company' ? 'с НДС' : client === 'ip' ? 'без НДС' : 'для физлиц';
+      if (!calc.negotiated) rows.push('Годовые (' + basis + ') — ' + rubles(calc.annualUnit) + ' за авто.');
+      rows.push('При заказе годового — два разовых бесплатно.');
+    }
+    if (calc.fleetSaving) rows.push('Скидка за парк уже учтена — ' + rubles(calc.fleetSaving) + '.');
+    if (calc.paymentSaving) rows.push('Наличные или карта' + (calc.negotiated ? '.' : ', скидка на заказ — ' + rubles(calc.paymentSaving) + '.'));
+    if (calc.bonus) rows.push('Проверить скидку за отзывы (' + reviewSites.map(s => reviews[s]).join(', ') + ')' +
+      (calc.negotiated ? '.' : ' — ' + rubles(calc.bonus) + '.'));
+    if (!calc.negotiated) rows.push((calc.bonus ? 'Предварительно со скидкой — ' : 'Стоимость оформления — ') + rubles(calc.total) + '.');
+    return rows.join('\n');
   }
   function phoneNumber(value) {
     if (typeof value !== 'string' || value.length > 28 || !/^\+?[\d ()-]+$/.test(value.trim())) return '';
@@ -52,6 +90,6 @@ const permitPrices = (() => {
     if (!value.trim().startsWith('+') && /^\d{10}$/.test(n)) return '+7' + n;
     return value.trim().startsWith('+') && /^[1-689]\d{7,14}$/.test(n) ? '+' + n : '';
   }
-  return { quote, order, tariffs, fleetLimit, routeText, rubles, requestText, phoneNumber };
+  return {quote, order, tariffs, fleetRates, fleetLimit, reviewDiscount, paymentDiscount, routeText, rubles, requestText, phoneNumber};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = permitPrices;
