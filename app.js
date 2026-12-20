@@ -114,6 +114,59 @@
   }, { passive: true });
   reduceMotion.addEventListener('change', measureRoad);
 
+  // Both wordmarks share one small animated cutout. Keep the last frame at rest.
+  const brandLane = one('#brand-lane .road-runner');
+  const driveDuration = 1050;
+  html.style.setProperty('--drive-duration',driveDuration+'ms');
+  let laneFrame = 0, lanePhase = 0, laneLast = 0, laneUntil = 0;
+  let boostUntil = 0, boostTimer;
+  const activeBrands = new Set();
+  function paintLane(now) {
+    laneFrame = 0;
+    if (reduceMotion.matches) return;
+    const remaining = Math.max(0, Math.min(1, (laneUntil-now)/420));
+    const boost = Math.max(0,(boostUntil-now)/driveDuration);
+    const speed = boost ? 1.7 + 4.2*Math.sin(Math.PI*boost) : activeBrands.size ? 1.7 : remaining*remaining;
+    if (!speed) return;
+    lanePhase = (lanePhase + Math.min(48,Math.max(0,now-laneLast))*speed/590) % 1;
+    laneLast = now;
+    brandLane.style.transform = 'scale(' + Math.pow(1.7,lanePhase).toFixed(4) + ')';
+    laneFrame = requestAnimationFrame(paintLane);
+  }
+  function rollLane() {
+    if (reduceMotion.matches) return;
+    const now = performance.now();
+    laneUntil = now+530;
+    if (!laneFrame) {
+      laneLast = now;
+      laneFrame = requestAnimationFrame(paintLane);
+    }
+  }
+  window.addEventListener('scroll',rollLane,{passive:true});
+  const brands = all('.brand');
+  for (const brand of brands) {
+    brand.addEventListener('click',() => {
+      if (reduceMotion.matches) return;
+      clearTimeout(boostTimer);
+      boostUntil = performance.now()+driveDuration;
+      for (const mark of brands) mark.classList.add('driving');
+      boostTimer = setTimeout(()=>brands.forEach(mark=>mark.classList.remove('driving')),driveDuration);
+      rollLane();
+    });
+    for (const name of ['pointerenter','pointerleave','focus','blur']) {
+      brand.addEventListener(name,event => {
+        if (event.pointerType === 'touch') return;
+        if (brand.matches(':hover,:focus-visible')) activeBrands.add(brand);
+        else activeBrands.delete(brand);
+        rollLane();
+      });
+    }
+  }
+  reduceMotion.addEventListener('change',() => {
+    if (reduceMotion.matches) brandLane.style.removeProperty('transform');
+    else rollLane();
+  });
+
   // Reveal sections once. The entire page remains readable without animation support.
   if ('IntersectionObserver' in window && !reduceMotion.matches) {
     const enter = new IntersectionObserver(entries => {
@@ -131,6 +184,13 @@
       else if (entry.intersectionRatio >= .25) entry.target.classList.add('tracking');
     }, { threshold: [0, .25] });
     tracking.observe(one('.rnis-art'));
+
+    // The ribbons run only while the scene is visible, including on touch screens.
+    const reviews = one('#reviews');
+    const mapMotion = new IntersectionObserver(([entry]) => {
+      reviews.classList.toggle('in-view',entry.isIntersecting);
+    });
+    mapMotion.observe(one('.review-scene',reviews));
 
     // Keep the focus frame on screen and pause the glowing lens when off screen.
     const camera = one('.camera-shot');
@@ -510,11 +570,67 @@
     one('.calc-progress',request).hidden = directCall || (!trip && !contact);
     heading.textContent = trip ? title : contact ? 'Обратный звонок' : 'Заявка отправлена';
     leadError.hidden = true;
+    phoneStatus();
+    nameStatus();
+    consentStatus();
     if (request.open) heading.focus({preventScroll:true});
     request.scrollTop = 0;
     if (contact) document.dispatchEvent(new Event('callback_open'));
   }
-  one('#to-callback').addEventListener('click', () => showStep('contact'));
+  // Scale the original road cutouts about the vanishing point without restarting the stripes.
+  const nextStep = one('#to-callback');
+  const priceLink = one('#price-calc');
+  const drives = new Map();
+  function runners(button) {
+    return button.getAnimations?.({subtree:true}).filter(a => a.animationName === 'road-forward') || [];
+  }
+  function roadSpeed(button) {
+    if (drives.has(button) || reduceMotion.matches) return;
+    const speed = button.disabled ? 4.2 : button.matches(':hover,:focus-visible') ? 2.25 : 1;
+    for (const animation of runners(button)) animation.updatePlaybackRate?.(speed);
+  }
+  for (const button of all('.road-action')) {
+    for (const type of ['pointerenter','pointerleave','focus','blur']) {
+      button.addEventListener(type, () => roadSpeed(button));
+    }
+  }
+  function driveRoad(button) {
+    if (reduceMotion.matches) return Promise.resolve(true);
+    if (drives.has(button)) return Promise.resolve(false);
+    return new Promise(resolve => {
+      button.classList.add('driving');
+      button.setAttribute('aria-busy','true');
+      const lanes = runners(button);
+      const start = performance.now();
+      const entrySpeed = button.matches(':hover,:focus-visible') ? 2.25 : 1;
+      let frame;
+      const accelerate = now => {
+        const progress = Math.min(1,Math.max(0,now-start)/(driveDuration*.72));
+        const speed = entrySpeed + (7.4-entrySpeed)*progress*progress*(3-2*progress);
+        for (const lane of lanes) lane.updatePlaybackRate?.(speed);
+        if (progress < 1) frame = requestAnimationFrame(accelerate);
+      };
+      frame = requestAnimationFrame(accelerate);
+      const finish = (completed=false) => {
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+        drives.delete(button);
+        button.classList.remove('driving');
+        button.removeAttribute('aria-busy');
+        roadSpeed(button);
+        resolve(completed);
+      };
+      const timer = setTimeout(()=>finish(true),driveDuration);
+      drives.set(button,finish);
+    });
+  }
+  reduceMotion.addEventListener('change',() => {
+    if (reduceMotion.matches) for (const finish of drives.values()) finish(true);
+  });
+  nextStep.addEventListener('click',async () => {
+    if (reduceMotion.matches) return showStep('contact');
+    if (await driveRoad(nextStep) && request.open && request.dataset.step === 'trip') showStep('contact');
+  });
   function editTrip() {
     directCall = false;
     updateMessage();
@@ -537,28 +653,87 @@
     openDialog(request);
   }
 
-  // A phone number only leaves this form when the server is ready to deliver it to MAX.
-  phone.addEventListener('input', () => phone.setCustomValidity(''));
-  firstName.addEventListener('input', () => firstName.setCustomValidity(''));
-  phone.addEventListener('blur', () => {
-    const n = permitPrices.phoneNumber(phone.value);
-    if (n.startsWith('+7')) phone.value = n.replace(/^\+7(\d{3})(\d{3})(\d\d)(\d\d)$/, '+7 ($1) $2-$3-$4');
+  // Only send contact details after the server confirms that delivery is configured.
+  const phoneField = one('.phone-field',form);
+  const phoneHint = one('#phone-hint');
+  function phoneStatus(revealError=false) {
+    const raw = phone.value.trim();
+    const number = permitPrices.phoneNumber(raw);
+    const invalid = revealError && !number;
+    phoneField.classList.toggle('is-complete',!!number);
+    hint(phone,phoneHint,invalid);
+    phoneHint.textContent = !invalid ? '' : !raw ? 'Введите номер для обратного звонка.' :
+      /^\+7/.test(raw) ? 'Проверьте номер. После +7 должно быть 10 цифр.' :
+      'Проверьте номер и код страны. Для международного номера начните с +.';
+    return number;
+  }
+  function formatPhone() {
+    const entry = permitPrices.formatPhoneInput(phone.value,phone.selectionStart ?? phone.value.length);
+    if (entry.value !== phone.value) {
+      phone.value = entry.value;
+      phone.setSelectionRange(entry.caret,entry.caret);
+    }
+    phoneStatus(!phoneHint.hidden);
+  }
+  // When the caret is next to a separator, delete the neighbouring digit as well.
+  phone.addEventListener('beforeinput',event => {
+    const pos = phone.selectionStart;
+    if (pos == null || pos !== phone.selectionEnd || !phone.value.startsWith('+7') || event.isComposing) return;
+    const text = phone.value;
+    if (event.inputType === 'deleteContentBackward') {
+      let start = pos;
+      while (start > 0 && /[ ()-]/.test(text[start-1])) start--;
+      if (start === 2 && pos === text.length) phone.setSelectionRange(0,pos);
+      else if (start && start < pos) phone.setSelectionRange(start-1,pos);
+    } else if (event.inputType === 'deleteContentForward') {
+      let end = pos;
+      while (end < text.length && /[ ()-]/.test(text[end])) end++;
+      if (end > pos && end < text.length) phone.setSelectionRange(pos,end+1);
+    }
   });
+  phone.addEventListener('input',event => { if (!event.isComposing) formatPhone(); });
+  phone.addEventListener('compositionend',formatPhone);
+  // Adding a hint on blur can move the tapped button before the browser fires click.
+  // Reveal errors together on submit, then clear each one while the visitor edits.
+  function hint(field,message,show) {
+    field.setAttribute('aria-invalid',String(show));
+    field.closest('.lead-field,.consent-row').classList.toggle('has-error',show);
+    message.hidden = !show;
+  }
+  function nameStatus(reveal=false) {
+    const name = firstName.value.trim();
+    const valid = !name || /^[\p{L}\p{M} .’'-]{1,60}$/u.test(name);
+    hint(firstName,one('#name-hint'),reveal && !valid);
+    return valid;
+  }
+  function consentStatus(reveal=false) {
+    hint(consent,one('#consent-hint'),reveal && !consent.checked);
+  }
+  firstName.addEventListener('input',()=>nameStatus(!one('#name-hint').hidden));
+  consent.addEventListener('change',()=>consentStatus());
+  form.addEventListener('input',()=>{ leadError.hidden = true; });
   form.addEventListener('submit',async event => {
     event.preventDefault();
     if (sending) return;
-    const number = permitPrices.phoneNumber(phone.value);
-    phone.setCustomValidity(number ? '' : 'Укажите номер с кодом города или оператора');
-    const name = firstName.value.trim();
-    firstName.setCustomValidity(name && !/^[\p{L}\p{M} .’'-]{1,60}$/u.test(name) ? 'Проверьте, пожалуйста, имя' : '');
-    if (!form.reportValidity() || !consent.checked) return;
-    sending = true;
     leadError.hidden = true;
-    const lead = {...selection(), phone:number, name, consent:true};
+    const number = phoneStatus(true);
+    const validName = nameStatus(true);
+    consentStatus(true);
+    const invalid = !number ? phone : !validName ? firstName : !consent.checked ? consent : null;
+    if (invalid) {
+      invalid.focus({preventScroll:true});
+      invalid.closest('.lead-field,.consent-row').scrollIntoView({block:'nearest',behavior:'instant'});
+      return;
+    }
+    const name = firstName.value.trim();
+    sending = true;
+    const lead = {...selection(), phone:number, name, consent:consent.checked,
+      consentVersion:one('#consent-text').dataset.version};
     const controls = all('input,button',form).concat(returnToTrip,...all('input',clientChoice));
     for (const control of controls) control.disabled = true;
     form.setAttribute('aria-busy','true');
     one('span',sendLead).textContent = 'Отправляем…';
+    const animation = driveRoad(sendLead);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(),16000);
     const options = {cache:'no-store', credentials:'omit', redirect:'error', signal:controller.signal};
@@ -575,8 +750,10 @@
         headers:{'Content-Type':'application/json','Idempotency-Key':revision.id},body:data});
       if (res.status === 429) notice = 'Слишком много попыток. Попробуйте позже или позвоните нам.';
       if (!res.ok || (await res.json()).delivered !== true) throw new Error();
+      await animation;
       document.dispatchEvent(new Event('callback_sent'));
       phone.value = firstName.value = '';
+      phoneStatus();
       consent.checked = false;
       if (!directCall) {
         for (const field of [directPayment,...reviewSites]) field.checked = false;
@@ -586,23 +763,29 @@
       revision = null;
       showStep('done');
     } catch {
+      await animation;
       leadError.textContent = notice;
       leadError.hidden = false;
+      leadError.scrollIntoView({block:'nearest',behavior:'instant'});
       document.dispatchEvent(new Event('callback_error'));
     } finally {
       clearTimeout(timeout);
       for (const control of controls) control.disabled = false;
       form.removeAttribute('aria-busy');
       one('span',sendLead).textContent = 'Перезвоните мне';
+      roadSpeed(sendLead);
       sending = false;
       if (!request.open) revision = null;
     }
   });
   request.addEventListener('close', () => {
+    drives.get(nextStep)?.();
+    drives.get(sendLead)?.();
     phone.value = firstName.value = '';
-    phone.setCustomValidity('');
-    firstName.setCustomValidity('');
     consent.checked = false;
+    phoneStatus();
+    nameStatus();
+    consentStatus();
     revision = null;
   });
   const privacy = one('#privacy-dialog');
@@ -686,7 +869,7 @@
   // Give touch screens a short equivalent of hover. Group effects start in
   // reading order. Scrolling and activation keep their normal browser behavior.
   const touchLayout = matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
-  const scenes = all('.truck-button, .pass-card, .fact, .risk, .work-photo, .rnis-art');
+  const scenes = all('.truck-button, .pass-card, .fact, .risk, .work-photo, .rnis-art, .pay-coupon');
   const cues = new Map();
   function clearCue(element) {
     clearTimeout(cues.get(element));
@@ -775,16 +958,24 @@
     request.classList.remove('from-hero');
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && launch.classList.contains('running')) cancelLaunch();
+    if (event.key === 'Escape') {
+      if (launch.classList.contains('running')) cancelLaunch();
+      drives.get(priceLink)?.();
+    }
   });
   document.addEventListener('pointerdown', event => {
     if (launch.classList.contains('running') && !launch.contains(event.target)) cancelLaunch();
+    if (!priceLink.contains(event.target)) drives.get(priceLink)?.();
+    if (!nextStep.contains(event.target)) drives.get(nextStep)?.();
   });
   tractor.addEventListener('animationend', event => {
     if (event.target === tractor && event.animationName === 'takeoff') finishLaunch();
   });
-  all('[data-request]').forEach(link => link.addEventListener('click', event => {
+  all('[data-request]').forEach(link => link.addEventListener('click', async event => {
     event.preventDefault();
+    if (link === priceLink && !reduceMotion.matches) {
+      if (!await driveRoad(link) || one('dialog[open]') || !menu.hidden) return;
+    }
     if (link === launch && !reduceMotion.matches) {
       if (launch.classList.contains('running')) return;
       clearCue(launch);

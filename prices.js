@@ -83,13 +83,42 @@ const permitPrices = (() => {
     if (!calc.negotiated) rows.push((calc.bonus ? 'Предварительно со скидкой — ' : 'Стоимость оформления — ') + rubles(calc.total) + '.');
     return rows.join('\n');
   }
-  function phoneNumber(value) {
-    if (typeof value !== 'string' || value.length > 28 || !/^\+?[\d ()-]+$/.test(value.trim())) return '';
-    const n = value.replace(/\D/g, '');
-    if (/^[78]\d{10}$/.test(n)) return '+7' + n.slice(1);
-    if (!value.trim().startsWith('+') && /^\d{10}$/.test(n)) return '+7' + n;
-    return value.trim().startsWith('+') && /^[1-689]\d{7,14}$/.test(n) ? '+' + n : '';
+  // Телефон из адресной книги может содержать неразрывные пробелы и дефисы.
+  function dialText(value) {
+    if (typeof value !== 'string' || value.length > 28) return '';
+    const raw = value.trim().replace(/[\u00a0\u2007\u202f]/g,' ').replace(/[\u2010-\u2014\u2212]/g,'-');
+    return /^\+?[\d ()-]+$/.test(raw) ? raw.replace(/[ ()-]/g,'') : '';
   }
-  return {quote, order, tariffs, fleetRates, fleetLimit, reviewDiscount, paymentDiscount, routeText, rubles, requestText, phoneNumber};
+  function phoneNumber(value) {
+    const n = dialText(value);
+    if (/^\+?[7]\d{10}$/.test(n) || /^8\d{10}$/.test(n)) return '+7' + n.slice(-10);
+    if (/^\d{10}$/.test(n)) return '+7' + n;
+    return /^\+[1-689]\d{7,14}$/.test(n) ? n : '';
+  }
+  // Положение курсора считаем по цифрам, не по разделителям. Сохраняем
+  // иностранные номера и лишние символы для явного исправления владельцем.
+  function formatPhoneInput(value, caret=value.length) {
+    const unchanged = {value,caret};
+    const text = dialText(value);
+    if (!text || (text.startsWith('+') && !text.startsWith('+7'))) return unchanged;
+    const numbers = text.replace(/^\+/,'');
+    const trunk = text.startsWith('+7') || (/^[78]/.test(numbers) && numbers.length !== 10);
+    const local = numbers.slice(trunk ? 1 : 0);
+    if (local.length > 10 || !numbers.length) return unchanged;
+    let formatted = '+7';
+    if (local.length) formatted += ' (' + local.slice(0,3);
+    if (local.length > 3) formatted += ') ' + local.slice(3,6);
+    if (local.length > 6) formatted += '-' + local.slice(6,8);
+    if (local.length > 8) formatted += '-' + local.slice(8);
+    if (value === formatted) return unchanged;
+    let remaining = value.slice(0,caret).replace(/\D/g,'').length + (trunk ? 0 : 1);
+    let pos = 0;
+    while (pos < formatted.length && remaining > 0) {
+      if (/\d/.test(formatted[pos])) remaining--;
+      pos++;
+    }
+    return {value:formatted,caret:pos};
+  }
+  return {quote, order, tariffs, fleetRates, fleetLimit, reviewDiscount, paymentDiscount, routeText, rubles, requestText, phoneNumber, formatPhoneInput};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = permitPrices;
