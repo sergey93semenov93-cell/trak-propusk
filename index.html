@@ -6,17 +6,18 @@
   <meta name="theme-color" content="#081b31">
   <meta name="yandex-metrika-id" content="">
   <meta name="analytics-policy" content="">
-  <title>Грузовые пропуска на МКАД, ТТК, СК и РНИС Москвы | Тракпропуск</title>
-  <meta name="description" content="Помощь с оформлением пропуска на МКАД, ТТК и СК. Разовый на 1–10 дней — 5 000 ₽, годовой — от 12 000 ₽. Скидки для автопарков. РНИС Москвы.">
+  <title>Грузовые пропуска на МКАД, ТТК и СК. РНИС Москвы | Тракпропуск</title>
+  <meta name="description" content="Поможем оформить пропуск в Москву на 1–10 дней за 5 000 ₽ или на год от 12 000 ₽ за машину. Проверьте пропуск по госномеру и рассчитайте стоимость для автопарка.">
+  <meta name="robots" content="max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Тракпропуск">
-  <meta property="og:title" content="Грузовые пропуска в Москву и РНИС — Тракпропуск">
-  <meta property="og:description" content="Разовый на 1–10 дней — 5 000 ₽ за машину, годовой — от 12 000 ₽. При оформлении годового два разовых пропуска бесплатно. Скидки на оформление для автопарков.">
+  <meta property="og:title" content="Грузовые пропуска в Москву — Тракпропуск">
+  <meta property="og:description" content="Проверьте пропуск по госномеру, выберите зону МКАД, ТТК или СК и рассчитайте цену для одной машины или автопарка. Разовый — 5 000 ₽, годовой — от 12 000 ₽.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/moscow.webp">
+  <link rel="preload" as="image" href="assets/moscow.webp" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {
@@ -27,10 +28,15 @@
     "taxID": "7723380269",
     "identifier": {"@type": "PropertyValue", "propertyID": "ОГРН", "value": "1157746180778"},
     "email": "truckpropusk@yandex.ru",
-    "description": "Сопровождение оформления пропусков на МКАД, ТТК и Садовое кольцо. Информация о регистрации грузовиков в РНИС Москвы.",
-    "areaServed": "Москва",
+    "description": "Тракпропуск помогает водителям и автопаркам выбрать зону и подготовить документы для разовых и годовых пропусков на МКАД, ТТК и Садовое кольцо. На сайте можно проверить грузовой пропуск и узнать, как зарегистрировать машину в РНИС Москвы.",
+    "areaServed": {"@type": "City", "name": "Москва"},
     "telephone": "+79858754162",
     "openingHours": "Mo-Su 08:00-21:00",
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "08:00", "closes": "21:00"
+    },
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Быковская улица, 11",
@@ -44,6 +50,7 @@
     "sameAs": ["https://yandex.ru/maps/org/183562690697", "https://2gis.ru/podolsk/firm/70000001049924663"],
     "paymentAccepted": "Наличные, оплата картой, оплата по счёту с НДС и без НДС",
     "currenciesAccepted": "RUB",
+    "priceRange": "5 000–17 000 ₽ за машину до скидок, для парков свыше 50 машин по договорённости",
     "makesOffer": [
       {
         "@type": "Offer", "price": "5000", "priceCurrency": "RUB",
@@ -57,6 +64,7 @@
   }
   </script>
   <script defer src="prices.js"></script>
+  <script defer src="assets/permit-query.js"></script>
   <script defer src="assets/tractor.js"></script>
   <script defer src="assets/ignition.js"></script>
   <script defer src="assets/metrics.js"></script>
@@ -134,6 +142,7 @@
     <nav id="mobile-menu" aria-label="Мобильное меню" hidden>
       <div class="wrap mobile-links">
         <a href="#passes">Виды пропусков <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#check">Проверить пропуск <svg class="icon" aria-hidden="true"><use href="#search"/></svg></a>
         <a href="#route">Подбор зоны <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="#prices">Стоимость оформления <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <a href="#steps">Как работаем <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -156,7 +165,7 @@
         <div class="hero-stage">
           <div id="skyline" aria-hidden="true">
             <img src="assets/skyline-night.webp" width="1860" height="846" alt="" fetchpriority="high">
-            <img class="morning" src="assets/skyline-day.webp" width="1860" height="846" alt="" decoding="async">
+            <img class="morning" src="assets/skyline-day.webp" width="1860" height="846" alt="" decoding="async" fetchpriority="low">
           </div>
           <svg class="city-plate night-view" viewBox="0 0 1860 846" width="1860" height="846" aria-hidden="true">
             <defs>
@@ -335,8 +344,53 @@
                 </span>
               </span>
             </a>
-            <a href="https://transport.mos.ru/gruzoviki/reestr" target="_blank" rel="noopener noreferrer" class="button button-glass" data-check aria-haspopup="dialog" aria-label="Проверить пропуск">
-              <svg class="icon" aria-hidden="true"><use href="#search"/></svg> <span>Проверить<span class="button-extra"> пропуск</span></span>
+            <a href="https://transport.mos.ru/gruzoviki/reestr" target="_blank" rel="noopener noreferrer" class="button button-glass check-button" data-check aria-haspopup="dialog" aria-label="Проверить пропуск">
+              <span class="inspection-lens" aria-hidden="true">
+                <span class="lens-head">
+                  <span class="through-lens"></span>
+                  <svg viewBox="0 0 100 100" fill="none" focusable="false">
+                    <defs>
+                      <linearGradient id="glass-chrome" x1="13%" y1="8%" x2="95%" y2="99%">
+                        <stop stop-color="#f6feff"/><stop offset=".13" stop-color="#85b5d9"/><stop offset=".28" stop-color="#fff"/>
+                        <stop offset=".45" stop-color="#c1d9e7"/><stop offset=".55" stop-color="#395873"/><stop offset=".68" stop-color="#f9feff"/>
+                        <stop offset=".9" stop-color="#86abc5"/><stop offset="1" stop-color="#254864"/>
+                      </linearGradient>
+                      <linearGradient id="glass-rubber">
+                        <stop stop-color="#06172d"/><stop offset=".12" stop-color="#236792"/><stop offset=".24" stop-color="#36c8d7"/>
+                        <stop offset=".43" stop-color="#1185a5"/><stop offset=".63" stop-color="#063d65"/><stop offset=".87" stop-color="#042645"/><stop offset="1" stop-color="#6bd3e3"/>
+                      </linearGradient>
+                      <linearGradient id="glass-ferrule">
+                        <stop stop-color="#48657c"/><stop offset=".22" stop-color="white"/><stop offset=".47" stop-color="#b1d5e5"/>
+                        <stop offset=".73" stop-color="#516a7c"/><stop offset="1" stop-color="#b3ebf2"/>
+                      </linearGradient>
+                      <radialGradient id="glass-optic" cx=".62" cy=".7" r=".77">
+                        <stop stop-color="#42f5fa" stop-opacity=".25"/><stop offset=".52" stop-color="#157ad7" stop-opacity=".1"/>
+                        <stop offset=".8" stop-color="#71dedf" stop-opacity=".37"/><stop offset="1" stop-color="#cff9ff" stop-opacity=".74"/>
+                      </radialGradient>
+                      <linearGradient id="glass-shine" x2="0" y2="1">
+                        <stop stop-color="white" stop-opacity=".94"/><stop offset="1" stop-color="#dbf6ff" stop-opacity=".02"/>
+                      </linearGradient>
+                    </defs>
+                    <g transform="rotate(45 63 37)">
+                      <path d="M56 66h14v22H56z" fill="url(#glass-ferrule)"/>
+                      <rect x="53" y="77" width="20" height="42" rx="8" fill="url(#glass-rubber)" stroke="#071a33" stroke-width="1.7"/>
+                      <path d="M55 82h16m-16 23h16m-16 4h16" stroke="#001329" opacity=".8" stroke-width="2"/>
+                      <rect x="53" y="75" width="20" height="7" rx="2" fill="url(#glass-ferrule)"/>
+                      <rect x="53" y="83" width="20" height="3" rx="1" fill="#24efe6"/>
+                      <rect x="53.5" y="111" width="19" height="6" rx="2" fill="url(#glass-ferrule)"/>
+                    </g>
+                    <circle cx="63" cy="40" r="30" stroke="#182b45" stroke-width="9"/>
+                    <circle cx="63" cy="39" r="30" stroke="#5983a3" stroke-width="8"/>
+                    <circle cx="63" cy="37" r="31" stroke="url(#glass-chrome)" stroke-width="8"/>
+                    <circle cx="63" cy="37" r="27" stroke="#123554" stroke-width="3"/>
+                    <circle cx="63" cy="37" r="26" fill="url(#glass-optic)" stroke="#52efea" stroke-width="1.4"/>
+                    <path d="M41 39C38 21 55 9 72 16C84 22 62 26 55 38C51 46 43 46 41 39Z" fill="url(#glass-shine)"/>
+                    <path d="M44 27q4-8 13-10M74 57q8-4 10-12" stroke="#fff" stroke-width="3.3" stroke-linecap="round"/>
+                    <path d="M32 36a31 31 0 0 1 43-28" stroke="white" stroke-width="2.3" stroke-linecap="round"/>
+                  </svg>
+                </span>
+              </span>
+              <span class="check-caption">Проверить<span class="button-extra"> пропуск</span></span>
             </a>
           </div>
         </div>
@@ -344,24 +398,24 @@
     </section>
 
     <section id="passes" class="wrap passes" aria-labelledby="passes-heading">
-      <h2 class="sr-only" id="passes-heading">Виды пропусков и зоны действия</h2>
+      <h2 class="sr-only" id="passes-heading">Зоны действия грузовых пропусков в Москве</h2>
       <div class="pass-grid">
-        <a href="#contacts" class="pass-card" data-zone="mkad" aria-haspopup="dialog" aria-label="МКАД. Подробнее о зоне действия пропуска">
+        <a href="#route" class="pass-card" data-zone="mkad" aria-haspopup="dialog" aria-label="Пропуск на МКАД. Подробнее о зоне действия">
           <div class="pass-art"><img src="assets/mkad.svg" width="744" height="668" alt=""></div>
           <h3>МКАД</h3>
-          <p>Московская кольцевая<br>автомобильная дорога</p>
+          <p>По МКАД и до ТТК.<br>Выезд на ТТК не входит</p>
           <span class="card-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
         </a>
-        <a href="#contacts" class="pass-card" data-zone="ttk" aria-haspopup="dialog" aria-label="ТТК. Подробнее о зоне действия пропуска">
+        <a href="#route" class="pass-card" data-zone="ttk" aria-haspopup="dialog" aria-label="Пропуск на ТТК. Подробнее о зоне действия">
           <div class="pass-art"><img src="assets/ttk.svg" width="744" height="668" alt=""></div>
           <h3>ТТК</h3>
-          <p>Третье транспортное<br>кольцо</p>
+          <p>По МКАД и ТТК,<br>до Садового кольца</p>
           <span class="card-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
         </a>
-        <a href="#contacts" class="pass-card" data-zone="sk" aria-haspopup="dialog" aria-label="СК. Подробнее о зоне действия пропуска">
+        <a href="#route" class="pass-card" data-zone="sk" aria-haspopup="dialog" aria-label="Пропуск на Садовое кольцо. Подробнее о зоне действия">
           <div class="pass-art"><img src="assets/sk.svg" width="744" height="668" alt=""></div>
           <h3>СК</h3>
-          <p>Садовое<br>кольцо</p>
+          <p>По Садовому кольцу<br>и в центр Москвы</p>
           <span class="card-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
         </a>
       </div>
@@ -436,7 +490,7 @@
     <section class="risk wrap" id="control" aria-labelledby="risk-title">
       <div class="risk-photo" aria-hidden="true">
         <div class="camera-shot">
-          <img src="assets/control.webp" width="1536" height="1024" decoding="async" alt="">
+          <img src="assets/control.webp" width="1536" height="1024" decoding="async" loading="lazy" alt="">
           <span class="lens-halo"></span>
           <span class="lens-light"></span>
           <span class="lens-flare"></span>
@@ -460,11 +514,26 @@
       </div>
     </section>
 
+    <section id="check" class="wrap preflight" aria-labelledby="check-heading">
+      <div class="preflight-copy">
+        <h2 id="check-heading">Проверка пропуска перед рейсом</h2>
+        <p>Узнайте, действует ли пропуск, на&nbsp;какую зону он выдан и&nbsp;сколько дней осталось. Нужен госномер с&nbsp;регионом или серия и&nbsp;номер пропуска.</p>
+      </div>
+      <div class="preflight-actions">
+        <a class="button button-main" href="https://transport.mos.ru/gruzoviki/reestr" data-check="plate" aria-haspopup="dialog" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#search"/></svg>По госномеру
+        </a>
+        <a class="button button-dark" href="https://transport.mos.ru/gruzoviki/reestr" data-check="permit" aria-haspopup="dialog" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#doc"/></svg>По пропуску
+        </a>
+      </div>
+    </section>
+
     <section id="route" class="planner" aria-labelledby="planner-title" data-place="mkad">
       <div class="wrap plan-inner">
         <div class="plan-lead">
           <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#path"/></svg> Подбор зоны</div>
-          <h2 id="planner-title">Куда едет<br> грузовик?</h2>
+          <h2 id="planner-title">Какой пропуск<br> нужен для рейса?</h2>
           <p>Выберите ближайшую к&nbsp;центру точку маршрута. Учтите и&nbsp;обратный путь.</p>
         </div>
         <div class="plan-pick" role="group" aria-labelledby="planner-title">
@@ -520,7 +589,7 @@
         <div class="prices-intro">
           <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#doc"/></svg> Стоимость услуг</div>
           <h2 id="prices-title">Сколько стоит<br> оформление?</h2>
-          <p>Для МКАД, ТТК и&nbsp;Садового кольца цены одинаковые. Вы платите за&nbsp;помощь с&nbsp;документами. Сам пропуск город выдаёт бесплатно.</p>
+          <p>Для МКАД, ТТК и&nbsp;Садового кольца цены одинаковые. Вы платите «Тракпропуску» за&nbsp;подбор зоны и&nbsp;подготовку документов. Сам пропуск город выдаёт бесплатно.</p>
           <a class="button button-main road-action" id="price-calc" href="#contacts" data-request="price" aria-haspopup="dialog">
             <span>Рассчитать стоимость</span>
             <svg class="road-badge" viewBox="0 0 70 44" width="70" height="44" aria-hidden="true" focusable="false">
@@ -535,7 +604,7 @@
             <a class="coupon pay-coupon" href="#contacts" data-request="payment" aria-haspopup="dialog">
               <span class="pay-copy">
                 <strong>−2&nbsp;000&nbsp;₽</strong>
-                <span>На весь заказ при оплате наличными или картой</span>
+                <span>На годовой пропуск при оплате наличными или картой</span>
               </span>
               <svg class="pay-art" viewBox="0 0 124 106" aria-hidden="true" focusable="false">
                 <defs>
@@ -711,7 +780,7 @@
       </div>
       <div class="work-copy">
         <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg> Преимущества</div>
-        <h2 id="steps-heading">Чем мы поможем</h2>
+        <h2 id="steps-heading">Как мы помогаем оформить пропуск</h2>
         <ol class="timeline">
           <li>
             <h3>Подберём зону под ваш рейс</h3>
@@ -734,7 +803,7 @@
       <div class="wrap docs-inner">
         <div class="docs-intro">
           <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#doc"/></svg> Перед подачей</div>
-          <h2 id="docs-title">Какие документы подготовить?</h2>
+          <h2 id="docs-title">Документы для пропуска в&nbsp;Москву</h2>
           <p>Выберите, кто подаёт заявление. Отметьте готовые документы и&nbsp;скопируйте список для водителя. На&nbsp;каждую машину нужен свой комплект.</p>
           <div class="segments applicant" role="group" aria-label="Заявитель">
             <button type="button" aria-pressed="true" data-applicant="person">Физлицо</button>
@@ -777,10 +846,10 @@
         <div class="rnis-copy">
           <div class="section-label"><svg class="icon" aria-hidden="true"><use href="#signal"/></svg> Спутниковый мониторинг</div>
           <h2 id="rnis-title">Регистрация<br> в&nbsp;РНИС Москвы</h2>
-          <p>РНИС Москвы — единая региональная навигационно-информационная система. Она получает координаты грузовика. Если данные перестанут поступать, пропуск могут аннулировать.</p>
+          <p>РНИС Москвы — единая региональная навигационно-информационная система. Перед подачей заявления на&nbsp;пропуск проверьте, что грузовик есть в&nbsp;системе и&nbsp;трекер передаёт координаты.</p>
           <ul class="rnis-steps">
-            <li><svg class="icon" aria-hidden="true"><use href="#tick"/></svg> Зарегистрируйте грузовик в&nbsp;РНИС</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#tick"/></svg> Проверьте, что трекер передаёт координаты</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#tick"/></svg> Сверьте госномер в&nbsp;РНИС с&nbsp;номером в&nbsp;СТС</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#tick"/></svg> Уточните у&nbsp;оператора мониторинга, когда поступили последние данные</li>
           </ul>
           <div class="rnis-links">
             <a class="button button-main" href="https://reg-rnis.mos.ru/" id="rnis-portal" target="_blank" rel="noopener noreferrer">Перейти в РНИС <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
@@ -811,9 +880,13 @@
           </div>
         </div>
         <div class="questions">
-          <details>
-            <summary>Как понять, какой пропуск нужен?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-            <p>Найдите на маршруте точку, где вы будете ближе всего к&nbsp;центру Москвы. Учтите места погрузки, выгрузки и&nbsp;обратный путь. Сверьтесь с&nbsp;<a href="https://transport.mos.ru/gruzoviki/ovnesenii" target="_blank" rel="noopener noreferrer">описанием зон на городском портале</a> или <a href="#contacts" data-request aria-haspopup="dialog">обсудите маршрут с&nbsp;нами</a>.</p>
+          <details id="weight">
+            <summary>Каким грузовикам нужен пропуск в Москву?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>Для движения по&nbsp;МКАД и&nbsp;внутри кольца круглосуточное ограничение касается грузовиков с&nbsp;разрешённой максимальной массой более 3,5&nbsp;т. На&nbsp;ТТК и&nbsp;внутри него с&nbsp;07:00 до&nbsp;23:00 действует ещё одно ограничение для машин грузоподъёмностью более 1&nbsp;т. Это разные характеристики. Сверьте данные машины и&nbsp;маршрут с&nbsp;<a href="https://transport.mos.ru/gruzoviki/ovnesenii" target="_blank" rel="noopener noreferrer">условиями въезда в&nbsp;Москву</a>.</p>
+          </details>
+          <details id="rings">
+            <summary>Хватит ли пропуска МКАД, если на обратном пути нужно выехать на ТТК?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>Нет. Пропуск МКАД позволяет доехать до&nbsp;Третьего транспортного кольца, но&nbsp;само кольцо в&nbsp;эту зону не&nbsp;входит. Для выезда на&nbsp;ТТК нужна зона ТТК или СК. Если маршрут проходит по&nbsp;Садовому кольцу или внутри него, выбирайте СК. При <a href="#route">подборе зоны</a> учтите весь рейс, включая путь после разгрузки.</p>
           </details>
           <details>
             <summary>Чем разовый пропуск отличается от&nbsp;годового?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
@@ -824,12 +897,12 @@
             <p>Да. По&nbsp;<a href="https://transport.mos.ru/gruzoviki/ovnesenii" target="_blank" rel="noopener noreferrer">правилам Москвы</a> дневной пропуск действует и&nbsp;ночью. Отдельный ночной оформлять не&nbsp;нужно. Ночной пропуск рассчитан на&nbsp;период с&nbsp;23:00 до&nbsp;07:00. Сверьте даты и&nbsp;зону действия перед рейсом.</p>
           </details>
           <details>
-            <summary>Какие документы подготовить?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-            <p>Подготовьте сведения о&nbsp;машине, адресах и&nbsp;датах поездок. В&nbsp;<a href="#docs">списке документов</a> выберите заявителя и&nbsp;отметьте, какие документы уже есть.</p>
+            <summary>Какие документы нужны для грузовика в&nbsp;лизинге?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>Подготовьте договор лизинга, который подтверждает право пользоваться машиной. В&nbsp;<a href="#docs">списке документов</a> выберите тип заявителя и&nbsp;отметьте «Машина не&nbsp;в&nbsp;собственности». Список можно скопировать и&nbsp;отправить водителю.</p>
           </details>
           <details>
             <summary>Зачем регистрировать грузовик в&nbsp;РНИС Москвы?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-            <p>РНИС получает данные о&nbsp;местоположении грузовика. Для пропуска важны и&nbsp;регистрация, и&nbsp;передача данных. Перед рейсом проверьте <a href="#rnis">подключение к&nbsp;РНИС</a>.</p>
+            <p>Городу нужны данные о&nbsp;местоположении машины. Проверьте <a href="#rnis">регистрацию в&nbsp;РНИС Москвы</a> и&nbsp;передачу координат отдельно. Запись о&nbsp;действующем пропуске сама по&nbsp;себе не&nbsp;показывает, работает ли трекер сейчас.</p>
           </details>
           <details>
             <summary>Сколько стоит оформление?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
@@ -837,11 +910,15 @@
           </details>
           <details>
             <summary>Как оплатить оформление для автопарка?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-            <p>Для юрлиц цена указана с&nbsp;НДС, для ИП — без&nbsp;НДС. Можно оплатить по&nbsp;счёту, наличными или картой. При оплате наличными или картой скидка 2&nbsp;000&nbsp;₽ действует один раз на&nbsp;весь заказ. Предоставляем счета-фактуры и&nbsp;УПД, в&nbsp;том числе по&nbsp;ЭДО. Если в&nbsp;парке больше 50&nbsp;машин, <a href="#contacts" data-request="fleet" aria-haspopup="dialog">согласуем цену отдельно</a>.</p>
+            <p>Для юрлиц цена указана с&nbsp;НДС, для ИП — без&nbsp;НДС. Можно оплатить по&nbsp;счёту, наличными или картой. При оплате наличными или картой дадим скидку 2&nbsp;000&nbsp;₽ на&nbsp;годовые пропуска один раз за&nbsp;заказ. На&nbsp;разовые эта скидка не&nbsp;действует. Предоставляем счета-фактуры и&nbsp;УПД, в&nbsp;том числе по&nbsp;ЭДО. Если в&nbsp;парке больше 50&nbsp;машин, <a href="#contacts" data-request="fleet" aria-haspopup="dialog">согласуем цену отдельно</a>.</p>
           </details>
           <details>
-            <summary>Где проверить действительность пропуска?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-            <p>На портале «Московский транспорт» откройте <a href="https://transport.mos.ru/gruzoviki/reestr" target="_blank" rel="noopener noreferrer">реестр грузовых пропусков</a>. Найдите запись по&nbsp;госномеру машины или по&nbsp;серии и&nbsp;номеру пропуска. Сверьте статус, даты, время и&nbsp;зону действия перед поездкой.</p>
+            <summary>Как проверить пропуск на МКАД по госномеру?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>Откройте <a href="#check">проверку пропуска</a> и&nbsp;введите госномер с&nbsp;кодом региона. Если знаете номер самого пропуска, укажите его вместе с&nbsp;серией. Сверьте зону, даты и&nbsp;время действия с&nbsp;маршрутом. Если запись не&nbsp;нашлась, проверьте буквы и&nbsp;цифры и&nbsp;сверьтесь с&nbsp;<a href="https://transport.mos.ru/gruzoviki/reestr" target="_blank" rel="noopener noreferrer">реестром Москвы</a> до&nbsp;выезда.</p>
+          </details>
+          <details>
+            <summary>Как считается скидка, если у машин разные маршруты?<svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>Для тарифа автопарка складываем машины с&nbsp;годовыми пропусками по&nbsp;всем зонам. Например, у&nbsp;юрлица 7&nbsp;машин едут по&nbsp;МКАД и&nbsp;5 по&nbsp;ТТК. Для 12&nbsp;машин действует тариф 16&nbsp;000&nbsp;₽ за&nbsp;машину с&nbsp;НДС. Итого 192&nbsp;000&nbsp;₽ до&nbsp;других скидок. В&nbsp;<a href="#prices" data-request="price" aria-haspopup="dialog">калькуляторе</a> добавьте вторую группу кнопкой «Ещё маршрут».</p>
           </details>
         </div>
       </div>
@@ -850,7 +927,7 @@
     <section id="contacts" class="contacts" aria-labelledby="contact-heading">
       <div class="wrap contacts-inner">
         <div class="contact-copy">
-          <h2 id="contact-heading">Контакты</h2>
+          <h2 id="contact-heading">Контакты «Тракпропуска»</h2>
           <a class="contact-phone" href="tel:+79858754162">+7 (985) 875-41-62</a>
           <div class="contact-channels" role="group" aria-label="Написать нам">
             <a data-max href="https://max.ru/u/f9LHodD0cOKv9jm0a8CL9K_G0IXcpIL9dJmMBOvTCrrJdlwauifE7y6gD0s" class="messenger" target="_blank" rel="noopener noreferrer"><img class="max-icon" src="assets/max.svg" alt="" width="24" height="24"><span>MAX<small>Александр</small></span><svg class="icon go-chat" aria-hidden="true"><use href="#up-right"/></svg></a>
@@ -862,7 +939,7 @@
               <svg class="icon" aria-hidden="true"><use href="#pin"/></svg>
               <span>Московская область, Подольск,<br>Быковская улица, 11</span>
             </a>
-            <p><svg class="icon" aria-hidden="true"><use href="#clock"/></svg> Ежедневно с 08:00 до 21:00</p>
+            <p><svg class="icon" aria-hidden="true"><use href="#clock"/></svg> Офис · Ежедневно с 08:00 до 21:00</p>
           </address>
         </div>
         <div class="office">
@@ -1037,15 +1114,15 @@
           <label class="large-fleet"><input type="checkbox" id="large-fleet"> Парк свыше 50 машин</label>
         </div>
         <details id="trip-discounts" class="trip-discounts">
-          <summary><svg class="icon" aria-hidden="true"><use href="#discount"/></svg> Скидки <b id="extra-total">до 2&nbsp;600&nbsp;₽</b><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <summary><svg class="icon" aria-hidden="true"><use href="#discount"/></svg> Скидки <b id="extra-total">до 600&nbsp;₽</b><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
           <div class="discount-controls">
-            <label><input id="direct-payment" type="checkbox"> Наличными или картой <b>−2&nbsp;000&nbsp;₽</b></label>
+            <label hidden><input id="direct-payment" type="checkbox" disabled> Годовой за наличные или по карте <b>−2&nbsp;000&nbsp;₽</b></label>
             <fieldset>
               <legend>Уже оставляли отзыв о нашем сервисе?</legend>
               <label><input type="checkbox" name="review-site" value="yandex"> Яндекс Карты <b>−300&nbsp;₽</b></label>
               <label><input type="checkbox" name="review-site" value="dgis"> 2ГИС <b>−300&nbsp;₽</b></label>
             </fieldset>
-            <p>Скидки применяются ко всему заказу один раз. Скидку за&nbsp;отзыв подтвердит менеджер.</p>
+            <p>Каждую скидку учитываем один раз за&nbsp;заказ. Скидку за&nbsp;отзыв подтвердит менеджер.</p>
           </div>
         </details>
         <button type="button" class="button button-main road-action" id="to-callback">
@@ -1118,15 +1195,39 @@
     </div>
   </dialog>
   <dialog id="check-dialog" class="dialog dialog-simple check-dialog" aria-labelledby="check-title">
-    <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
-    <h2 id="check-title">Проверить пропуск</h2>
+    <div class="check-heading">
+      <h2 id="check-title">Проверить пропуск</h2>
+      <button type="button" class="circle close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
     <p class="dialog-lead">Проверьте статус, зону и&nbsp;срок действия в&nbsp;реестре Москвы или попросите нас помочь.</p>
     <div class="segments" role="group" aria-label="Данные для проверки">
       <button type="button" aria-pressed="true" data-mode="plate">По госномеру</button>
       <button type="button" aria-pressed="false" data-mode="permit">По пропуску</button>
     </div>
     <p id="check-hint" aria-live="polite"></p>
-    <a href="https://transport.mos.ru/gruzoviki/reestr" class="button button-dark" target="_blank" rel="noopener noreferrer">Открыть реестр Москвы <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+    <form id="permit-form" action="/api/permits" method="post" autocomplete="off" novalidate hidden>
+      <div id="permit-target" hidden><span></span><button type="button" aria-label="Искать все пропуска машины">Сбросить</button></div>
+      <div class="permit-entry ym-hide-content" data-kind="plate">
+        <label class="permit-field">
+          <span id="permit-label">Госномер</span>
+          <input id="permit-key" type="text" inputmode="text" enterkeyhint="next" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="32" aria-describedby="permit-note permit-error" placeholder="А 123 ВС" required>
+        </label>
+        <label class="permit-field">
+          <span id="permit-label-tail">Регион</span>
+          <input id="permit-tail" type="text" inputmode="numeric" enterkeyhint="search" autocomplete="off" spellcheck="false" maxlength="3" aria-describedby="permit-note permit-error" placeholder="777" required>
+        </label>
+      </div>
+      <p class="field-hint" id="permit-error" role="alert" hidden></p>
+      <button id="permit-recovery" type="button" hidden>Найти этот пропуск по госномеру <span aria-hidden="true">→</span></button>
+      <button class="button button-main" type="submit">
+        <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+        <span>Проверить пропуск</span>
+      </button>
+      <p id="permit-note">При проверке номер получит сервис AvtoVinCod. <button data-privacy="policy" type="button">Подробнее</button></p>
+    </form>
+    <div id="permit-output" aria-live="polite" aria-atomic="true" class="ym-hide-content"></div>
+    <button class="button button-dark" id="permit-quote" type="button" aria-haspopup="dialog" hidden>Рассчитать стоимость <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <a href="https://transport.mos.ru/gruzoviki/reestr" class="button button-dark check-registry" target="_blank" rel="noopener noreferrer">Открыть реестр Москвы <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
     <div class="check-chats messenger-pair" role="group" aria-label="Попросить о проверке">
       <a data-max href="https://max.ru/u/f9LHodD0cOKv9jm0a8CL9K_G0IXcpIL9dJmMBOvTCrrJdlwauifE7y6gD0s" class="messenger" target="_blank" rel="noopener noreferrer" aria-label="Попросить проверить в MAX"><img class="max-icon" src="assets/max.svg" alt="" width="24" height="24"><span>MAX</span></a>
       <a href="https://wa.me/79152667350" id="manual-check" class="messenger" target="_blank" rel="noopener noreferrer" aria-label="Попросить проверить в WhatsApp"><svg class="icon wa-icon" aria-hidden="true"><use href="#whatsapp"/></svg><span>WhatsApp</span></a>
@@ -1147,13 +1248,15 @@
       <p>Оператор сайта «Тракпропуск» — ООО «КЛЕВЕР», ИНН 7723380269. Для ответа на заявку мы обрабатываем телефон, имя по&nbsp;желанию, тип заявителя и&nbsp;выбранные условия заказа, включая поездки, способ оплаты и&nbsp;скидки.</p>
       <p>Основание обработки — ваше согласие. После нажатия «Перезвоните мне» сервер проверяет заявку и&nbsp;направляет её ответственному сотруднику в закрытый диалог с ботом MAX и на рабочий адрес в Яндекс Почте. Эти данные не&nbsp;используются для рекламных рассылок. При самостоятельном обращении в мессенджер сообщения обрабатываются по его правилам.</p>
       <p>Обе копии содержат отметку о согласии, время приёма и версию текста. Доступ получают сотрудники, которым эти сведения нужны для ответа. В публичной части сайта заявки не размещаются.</p>
+      <p>При нажатии «Проверить пропуск» сайт передаёт госномер или серию и&nbsp;номер пропуска сервису AvtoVinCod для поиска по&nbsp;реестру Москвы. Эти данные не&nbsp;добавляются в&nbsp;заявку на&nbsp;звонок.</p>
+      <p>Для контроля расходов и&nbsp;качества поиска до&nbsp;года храним в&nbsp;журнале время, способ и&nbsp;итог проверки, стоимость, тип устройства, источник перехода и&nbsp;факт получения заявки. Случайная метка связывает действия в&nbsp;пределах одного открытия страницы. В&nbsp;журнал не&nbsp;записываем госномер, номер пропуска, имя, телефон или IP-адрес. Открытия сайта считаем суммарно по&nbsp;дням.</p>
       <p>Для защиты формы сервер временно учитывает число обращений с одного сетевого адреса и идентификаторы повторных запросов. Эти сведения не используются для рекламы.</p>
       <p>После консультации или отзыва согласия данные подлежат удалению, если нет иных законных оснований их хранить. Чтобы уточнить данные, получить их копию, запросить удаление или отозвать согласие, напишите нам по адресу ниже.</p>
     </div>
     <p>Московская область, Подольск, Быковская улица, 11.<br><a href="mailto:truckpropusk@yandex.ru">truckpropusk@yandex.ru</a><br><a href="tel:+79858754162">+7 (985) 875-41-62</a></p>
   </dialog>
   <div id="wa-help" hidden role="status">
-    <span>WhatsApp не открылся? <a href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer" id="wa-fallback">Другой способ входа</a></span>
+    <span>WhatsApp не открылся? <a class="messenger" href="https://wa.me/79152667350" target="_blank" rel="noopener noreferrer" id="wa-fallback"><svg class="icon wa-icon" aria-hidden="true"><use href="#whatsapp"/></svg><span>Другой способ входа</span></a></span>
     <button type="button" aria-label="Скрыть подсказку"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
   </div>
 </body>

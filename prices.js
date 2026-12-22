@@ -43,7 +43,8 @@ const permitPrices = (() => {
     const negotiated = largeFleet || count > fleetLimit;
     const annualUnit = negotiated ? null : annualCount ? annualRate(annualCount,client) : 0;
     const fleetSaving = negotiated ? 0 : (annualRate(1,client)-annualUnit)*annualCount;
-    const paymentSaving = directPayment ? paymentDiscount : 0;
+    // Скидка за способ оплаты относится только к годовым и даётся один раз.
+    const paymentSaving = directPayment && annualCount > 0 ? paymentDiscount : 0;
     const bonus = reviewSites.length * reviewDiscount;
     const subtotal = negotiated ? null : annualUnit*annualCount + tariffs.short*shortCount;
     const total = negotiated ? null : subtotal - paymentSaving - bonus;
@@ -77,7 +78,7 @@ const permitPrices = (() => {
       rows.push('При заказе годового — два разовых бесплатно.');
     }
     if (calc.fleetSaving) rows.push('Скидка за парк уже учтена — ' + rubles(calc.fleetSaving) + '.');
-    if (calc.paymentSaving) rows.push('Наличные или карта' + (calc.negotiated ? '.' : ', скидка на заказ — ' + rubles(calc.paymentSaving) + '.'));
+    if (calc.paymentSaving) rows.push('Наличные или карта' + (calc.negotiated ? '.' : ', скидка на годовые — ' + rubles(calc.paymentSaving) + '.'));
     if (calc.bonus) rows.push('Проверить скидку за отзывы (' + reviewSites.map(s => reviews[s]).join(', ') + ')' +
       (calc.negotiated ? '.' : ' — ' + rubles(calc.bonus) + '.'));
     if (!calc.negotiated) rows.push((calc.bonus ? 'Предварительно со скидкой — ' : 'Стоимость оформления — ') + rubles(calc.total) + '.');

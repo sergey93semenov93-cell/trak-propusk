@@ -8,6 +8,21 @@
   const menu = one('#mobile-menu');
   const menuButton = one('.menu-toggle');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Эту метку знают только проверка и обратный звонок на открытой странице.
+  // После перезагрузки получаем новую. Не передаём адрес страницы или поисковую фразу.
+  const viewId = window.crypto?.randomUUID?.() || '';
+  function visitHeaders() {
+    let ref = '';
+    try { ref = new URL(document.referrer).hostname; } catch { /* Прямой заход */ }
+    const query = new URLSearchParams(location.search);
+    const utm = query.get('utm_source')?.toLowerCase();
+    const source = ['yandex_maps','yandex-maps','yandex_business'].includes(utm) ? 'maps' :
+      utm === '2gis' || /(^|\.)2gis\.ru$/.test(ref) ? 'dgis' :
+      query.has('yclid') || ['yandex_direct','direct_yandex'].includes(utm) || (utm === 'yandex' && query.get('utm_medium') === 'cpc') ? 'direct' :
+      /(^|\.)yandex\.(ru|com)$|(^|\.)ya\.ru$/.test(ref) || utm === 'yandex' ? 'yandex' :
+      /(^|\.)google\.(ru|com)$/.test(ref) || utm === 'google' ? 'google' : 'other';
+    return {'X-Trak-View':viewId,'X-Trak-Source':source};
+  }
   const requisites = one('#requisites');
   requisites.addEventListener('toggle', () => {
     if (requisites.open) requisites.scrollIntoView({block:'start',behavior:reduceMotion.matches ? 'instant' : 'smooth'});
@@ -487,6 +502,9 @@
     const item = currentLine();
     items[activeLine] = item;
     const {term,zone} = item;
+    const hasAnnual = items.some(line => line.term === 'year');
+    directPayment.parentElement.hidden = directPayment.disabled = !hasAnnual;
+    if (!hasAnnual) directPayment.checked = false;
     const options = pricing();
     const summary = permitPrices.order(items,options);
     const unit = term === 'year' ? summary.annualUnit : permitPrices.tariffs.short;
@@ -523,7 +541,7 @@
     const extraTotal = one('#extra-total');
     extraTotal.classList.toggle('applied',extras>0);
     extraTotal.textContent = summary.negotiated ? 'По согласованию' : extras ? '−' + money(extras) :
-      'до ' + money(permitPrices.paymentDiscount + permitPrices.reviewDiscount*reviewSites.length);
+      'до ' + money((hasAnnual ? permitPrices.paymentDiscount : 0) + permitPrices.reviewDiscount*reviewSites.length);
     const saving = one('#quote-saving');
     saving.hidden = !summary.savings;
     if (summary.savings) {
@@ -645,7 +663,11 @@
     if (sending) { openDialog(request); return; }
     directCall = source === 'callback';
     if (source === 'fleet') { fleet.checked = true; pick('term','year'); }
-    if (source === 'payment') { directPayment.checked = true; discounts.open = false; }
+    if (source === 'payment') {
+      if (!items.some(line => line.term === 'year')) pick('term','year');
+      directPayment.checked = true;
+      discounts.open = false;
+    }
     pick('zone', zone);
     if (zone !== routeZone) chooseStop(zone,false);
     updateMessage();
@@ -747,7 +769,7 @@
       if (revision?.body !== data) revision = {body:data, id:crypto.randomUUID()};
       notice = 'Не удалось подтвердить отправку. Попробуйте ещё раз или свяжитесь с нами напрямую.';
       const res = await fetch(form.action, {...options,method:'POST',
-        headers:{'Content-Type':'application/json','Idempotency-Key':revision.id},body:data});
+        headers:{...visitHeaders(),'Content-Type':'application/json','Idempotency-Key':revision.id},body:data});
       if (res.status === 429) notice = 'Слишком много попыток. Попробуйте позже или позвоните нам.';
       if (!res.ok || (await res.json()).delivered !== true) throw new Error();
       await animation;
@@ -821,7 +843,7 @@
       const dialog = link.closest('dialog');
       (dialog || document.body).append(waHelp);
       alternative.href = mobile ? web : native;
-      alternative.textContent = mobile ? 'Открыть в браузере' : 'Открыть в приложении';
+      one('span',alternative).textContent = mobile ? 'Открыть в браузере' : 'Открыть в приложении';
       alternative.target = mobile ? '_blank' : '_self';
       fallbackTimer = setTimeout(() => {
         if (!document.hidden && (!dialog || dialog.open)) {
@@ -869,7 +891,9 @@
   // Give touch screens a short equivalent of hover. Group effects start in
   // reading order. Scrolling and activation keep their normal browser behavior.
   const touchLayout = matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
-  const scenes = all('.truck-button, .pass-card, .fact, .risk, .work-photo, .rnis-art, .pay-coupon');
+  const checkButton = one('.check-button');
+  one('.through-lens',checkButton).dataset.caption = one('.check-caption',checkButton).textContent;
+  const scenes = all('.truck-button, .check-button, .pass-card, .fact, .risk, .work-photo, .rnis-art, .pay-coupon');
   const cues = new Map();
   function clearCue(element) {
     clearTimeout(cues.get(element));
@@ -913,7 +937,7 @@
           const group=target.matches('.fact') ? 'fact' : target.matches('.pass-card') ? 'zone' : '';
           const start=group ? Math.max(now,nextStart[group]) : now;
           if (group) nextStart[group]=start+(group==='fact' ? 175 : 210);
-          playCue(target,start-now);
+          playCue(target,start-now + (target===checkButton ? 830 : 0));
         }
       }
     }, {rootMargin:'-40px 0px -64px', threshold:[0,.46]});
@@ -921,13 +945,14 @@
   }
   for (const element of scenes) {
     element.addEventListener('pointerenter',event=>{
-      if (event.pointerType==='mouse' && element.matches('.fact, .truck-button')) playCue(element,0,true);
+      if (event.pointerType==='mouse' && element.matches('.fact, .truck-button, .check-button')) playCue(element,0,true);
     });
     element.addEventListener('pointerdown',event=>{
       if (event.pointerType!=='mouse' && element!==launch) playCue(element,0,true);
     }, {passive:true});
   }
   launch.addEventListener('focus',()=>{ if (launch.matches(':focus-visible')) playCue(launch); });
+  checkButton.addEventListener('focus',()=>{ if (checkButton.matches(':focus-visible')) playCue(checkButton); });
   touchLayout.addEventListener('change',watchCues);
   reduceMotion.addEventListener('change',watchCues);
   watchCues();
@@ -1073,12 +1098,125 @@
   });
   setApplicant(checked('client'));
 
-  // Both actions are user-initiated. Registration data never goes through this site.
+  // A direct registry link stays available independently of the lookup service.
   const checkLink = one('#manual-check');
   const checkBase = checkLink.href;
+  const permitForm = one('#permit-form');
+  const permitInput = one('#permit-key');
+  const permitTail = one('#permit-tail');
+  const permitEntry = one('.permit-entry',permitForm);
+  const permitFields = [permitInput,permitTail];
+  const permitSubmit = one('[type="submit"]',permitForm);
+  const permitOutput = one('#permit-output');
+  const permitError = one('#permit-error');
+  const permitQuote = one('#permit-quote');
+  const recovery = one('#permit-recovery');
+  const targetPass = one('#permit-target');
+  let matchNumber = '';
+  const permitLead = one('.dialog-lead',checkDialog);
+  const manualLead = permitLead.textContent;
+  const fetchSettings = {cache:'no-store', credentials:'omit', mode:'same-origin', redirect:'error'};
+  let permitMode = 'plate';
+  let searchController, configController;
+
+  function checking(busy) {
+    permitSubmit.disabled = busy;
+    for (const field of permitFields) field.readOnly = busy;
+    permitForm.setAttribute('aria-busy',String(busy));
+    one('span',permitSubmit).textContent = busy ? 'Проверяем…' : 'Проверить пропуск';
+  }
+  function resetResult() {
+    searchController?.abort();
+    searchController = null;
+    checking(false);
+    permitOutput.replaceChildren();
+    permitQuote.hidden = permitError.hidden = recovery.hidden = true;
+    for (const field of permitFields) field.removeAttribute('aria-invalid');
+  }
+  function permitProblem(text, invalidField) {
+    permitError.textContent = text;
+    permitError.hidden = false;
+    if (invalidField) {
+      invalidField.setAttribute('aria-invalid','true');
+      invalidField.focus();
+    }
+  }
+  const readableDate = date => date.split('-').reverse().join('.');
+  function remaining(days) {
+    if (!days) return 'Последний день';
+    const word = days % 100 >= 11 && days % 100 <= 14 ? 'дней' :
+      days % 10 === 1 ? 'день' : [2,3,4].includes(days % 10) ? 'дня' : 'дней';
+    return 'До окончания ' + days + ' ' + word;
+  }
+  function permitNode(tag, text, style) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (style) node.className = style;
+    return node;
+  }
+  function passCard(pass) {
+    const labels = {active:'Действует', expired:'Срок истёк', future:'Ещё не действует',
+      cancelled:'Аннулирован', inactive:'Не действует', unknown:'Уточните статус в реестре'};
+    const card = permitNode('article', '', 'permit-card');
+    card.dataset.state = pass.state;
+    const head = permitNode('div','','permit-status');
+    head.append(permitNode('strong',labels[pass.state]));
+    if (pass.state === 'active') head.append(permitNode('b',remaining(pass.daysLeft)));
+    if (pass.cancelled && pass.state === 'cancelled') head.append(permitNode('b',readableDate(pass.cancelled)));
+    const parts = [pass.zone, pass.period, pass.type].filter(Boolean).join(' · ');
+    card.append(head,permitNode('h3',parts || 'Грузовой пропуск'));
+    if (pass.start || pass.end) card.append(permitNode('p',[
+      pass.start && 'С ' + readableDate(pass.start), pass.end && 'по ' + readableDate(pass.end)
+    ].filter(Boolean).join(' ')));
+    const numberParts = pass.plate && permitQuery.parts('plate',pass.plate);
+    const plate = numberParts?.suffix ? numberParts.main + ' ' + numberParts.suffix : pass.plate;
+    card.append(permitNode('small',[plate, pass.number && '№ ' + pass.number].filter(Boolean).join(' · ')));
+    return card;
+  }
+  function showPermits({passes,checkedAt,test}) {
+    const result = document.createDocumentFragment();
+    if (test) result.append(permitNode('p','Тест · 0 ₽. Это пример ответа сервиса. Для рейса проверьте свою машину.','permit-sample'));
+    const matching = matchNumber && !test;
+    if (matching) passes = permitQuery.findPass(passes,matchNumber);
+    if (!passes.length) {
+      result.append(permitNode('p',matching
+        ? 'Среди записей этой машины пропуск с указанной серией и номером не найден. Проверьте данные в реестре Москвы.'
+        : 'Пропусков по этому номеру не найдено. Проверьте ввод или сверьтесь с реестром Москвы.','permit-empty'));
+    } else {
+      const visible = Math.max(1,passes.filter(row => row.state === 'active').length);
+      for (const pass of passes.slice(0,visible)) result.append(passCard(pass));
+      if (passes.length > visible) {
+        const more = permitNode('details','','permit-more');
+        more.append(permitNode('summary','Остальные пропуска (' + (passes.length - visible) + ')'));
+        for (const pass of passes.slice(visible)) more.append(passCard(pass));
+        result.append(more);
+      }
+    }
+    const stamp = new Date(checkedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',
+      day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    result.append(permitNode('p','Проверено ' + stamp + ' мск','permit-time'));
+    permitOutput.replaceChildren(result);
+    permitQuote.hidden = test || passes.some(row => row.state === 'active' && row.daysLeft > 30);
+    permitOutput.scrollIntoView({block:'nearest'});
+  }
+  function setMatch(value='') {
+    matchNumber = value;
+    targetPass.hidden = !value;
+    one('span',targetPass).textContent = value ? 'Ищем пропуск ' + value.slice(0,2) + ' ' + value.slice(2) : '';
+  }
   function showCheckMode(mode) {
+    resetResult();
+    setMatch();
+    permitMode = mode;
+    clearPermitFields();
     all('[data-mode]').forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode)));
     const byPlate = mode === 'plate';
+    permitEntry.dataset.kind = mode;
+    one('#permit-label').textContent = byPlate ? 'Госномер' : 'Серия';
+    one('#permit-label-tail').textContent = byPlate ? 'Регион' : 'Номер пропуска';
+    permitInput.placeholder = byPlate ? 'А 123 ВС' : 'ББ';
+    permitTail.placeholder = byPlate ? '777' : '0115361';
+    permitTail.maxLength = byPlate ? 3 : 9;
     one('#check-hint').textContent = byPlate
       ? 'Подготовьте госномер автомобиля вместе с кодом региона.'
       : 'Подготовьте серию и номер пропуска. Держите под рукой госномер машины.';
@@ -1086,11 +1224,211 @@
     checkLink.href = checkBase + '?text=' + encodeURIComponent('Здравствуйте! Помогите проверить грузовой пропуск ' +
       detail + '. Действует ли он, для какой зоны и до какой даты?');
   }
-  all('[data-mode]').forEach(tab => tab.addEventListener('click', () => showCheckMode(tab.dataset.mode)));
-  all('[data-check]').forEach(button => button.addEventListener('click', event => {
-    event.preventDefault();
+  all('[data-mode]').forEach(tab => tab.addEventListener('click', () => {
+    if (permitMode !== tab.dataset.mode) showCheckMode(tab.dataset.mode);
+    if (!permitForm.hidden) permitInput.focus({preventScroll:true});
+  }));
+  recovery.addEventListener('click',()=>{
+    const value = permitQuery.fromParts('permit',permitInput.value,permitTail.value);
+    if (!value) return;
     showCheckMode('plate');
-    openDialog(checkDialog);
+    setMatch(value);
+    permitInput.focus();
+  });
+  one('button',targetPass).addEventListener('click',()=>{
+    resetResult();
+    setMatch();
+    permitInput.focus();
+  });
+  let acceptedMain = '';
+  let rejectedPaste;
+  function clearPermitFields() {
+    permitInput.value = '';
+    acceptedMain = '';
+    rejectedPaste = null;
+    permitTail.value = '';
+  }
+  function editMain(inputType) {
+    resetResult();
+    const raw = permitInput.value;
+    const count = raw.slice(0,permitInput.selectionStart).replace(/[\s№-]/g,'').length;
+    const atEnd = permitInput.selectionStart === raw.length;
+    const parts = permitQuery.parts(permitMode,raw);
+    if (!parts) {
+      permitInput.value = acceptedMain;
+      return;
+    }
+    if (rejectedPaste === permitInput || parts.suffix) rejectedPaste = null;
+    acceptedMain = permitInput.value = parts.main;
+    if (parts.suffix) permitTail.value = parts.suffix;
+    if (atEnd && !inputType.startsWith('delete') && parts.complete &&
+        (permitMode === 'permit' || parts.main.replaceAll(' ','').length === 6 || parts.suffix)) {
+      permitTail.focus({preventScroll:true});
+      if (!parts.suffix) permitTail.select();
+      return;
+    }
+    let caret = 0, left = count;
+    while (left && caret < parts.main.length) if (parts.main[caret++] !== ' ') left--;
+    permitInput.setSelectionRange(caret,caret);
+  }
+  permitInput.addEventListener('input',event => {
+    if (!event.isComposing) editMain(event.inputType || '');
+  });
+  permitInput.addEventListener('compositionend',()=>editMain('composition'));
+  permitTail.addEventListener('input',()=>{
+    resetResult();
+    if (rejectedPaste === permitTail) rejectedPaste = null;
+    const pos = permitTail.value.slice(0,permitTail.selectionStart).replace(/\D/g,'').length;
+    permitTail.value = permitTail.value.replace(/\D/g,'').slice(0,permitTail.maxLength);
+    permitTail.setSelectionRange(pos,pos);
+  });
+  for (const field of permitFields) {
+    field.addEventListener('paste',event=>{
+      if (field.readOnly || !event.clipboardData) return;
+      const raw = event.clipboardData.getData('text').trim();
+      const parts = permitQuery.parts(permitMode,raw);
+      if (parts?.complete && parts.suffix) {
+        event.preventDefault();
+        resetResult();
+        rejectedPaste = null;
+        acceptedMain = permitInput.value = parts.main;
+        permitTail.value = parts.suffix;
+        permitTail.focus({preventScroll:true});
+        permitTail.setSelectionRange(parts.suffix.length,parts.suffix.length);
+      } else if (field === permitTail) {
+        event.preventDefault();
+        resetResult();
+        const next = field.value.slice(0,field.selectionStart) + raw + field.value.slice(field.selectionEnd);
+        if (!/^\d+$/.test(raw) || next.length > field.maxLength) {
+          rejectedPaste = field;
+          field.select();
+          return permitProblem(permitMode === 'plate' ? 'Код региона — 2 или 3 цифры.' : 'Номер пропуска — от 6 до 9 цифр.',field);
+        }
+        if (rejectedPaste === field) rejectedPaste = null;
+        field.setRangeText(raw,field.selectionStart,field.selectionEnd,'end');
+      } else if (!parts && (!/^[\dА-ЯЁA-Z]{1,6}$/i.test(raw) || !field.value)) {
+        event.preventDefault();
+        resetResult();
+        rejectedPaste = field;
+        field.select();
+        permitProblem(permitMode === 'plate' ? 'Вставьте госномер с регионом, например А123ВС 777.' :
+          'Вставьте серию и номер, например ББ 0115361.',field);
+      }
+    });
+  }
+  permitInput.addEventListener('keydown',event=>{
+    if (event.key !== 'Enter' || event.isComposing || permitTail.value) return;
+    if (permitQuery.parts(permitMode,permitInput.value)?.complete) {
+      event.preventDefault();
+      permitTail.focus();
+    }
+  });
+  permitTail.addEventListener('keydown',event=>{
+    if (event.key === 'Backspace' && !permitTail.value && !permitTail.readOnly) {
+      event.preventDefault();
+      permitInput.focus();
+      const end = permitInput.value.length;
+      permitInput.setSelectionRange(end,end);
+    }
+  });
+  permitQuote.addEventListener('click', () => {
+    checkDialog.close();
+    showQuote('price',routeZone);
+  });
+  permitForm.addEventListener('submit',async event => {
+    event.preventDefault();
+    if (permitForm.hidden || searchController) return;
+    if (rejectedPaste) return permitProblem('Не удалось вставить номер. Исправьте выделенное поле.',rejectedPaste);
+    resetResult();
+    const value = permitQuery.fromParts(permitMode,permitInput.value,permitTail.value);
+    const invalid = permitMode === 'plate' ? 'Введите госномер с регионом, например А123ВС 777.' :
+      'Укажите две буквы серии и номер, например ББ 0115361.';
+    if (!permitQuery.parts(permitMode,permitInput.value)?.complete) return permitProblem(
+      permitMode === 'plate' ? 'Проверьте госномер. Пример — А 123 ВС.' : 'Введите две буквы серии, например ББ.', permitInput);
+    if (!value) return permitProblem(permitMode === 'plate' ?
+      'Укажите код региона из 2 или 3 цифр, например 77 или 777.' :
+      'Введите от 6 до 9 цифр. Сохраните нули в начале номера.',permitTail);
+    const controller = new AbortController();
+    searchController = controller;
+    const timeout = setTimeout(()=>controller.abort(),30000);
+    checking(true);
+    for (const field of permitFields) field.blur();
+    try {
+      const response = await fetch(permitForm.action,{...fetchSettings, method:'POST',
+        headers:{...visitHeaders(),'Content-Type':'application/json'}, signal:controller.signal,
+        body:JSON.stringify({mode:permitMode,value})});
+      if (searchController !== controller) return;
+      if (response.status === 400) return permitProblem(invalid,permitInput);
+      if (response.status === 429) return permitProblem('Достигнут лимит проверок. Откройте реестр Москвы или повторите позже.');
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (searchController === controller) showPermits(data);
+    } catch {
+      if (searchController === controller) {
+        permitProblem(permitMode === 'permit'
+          ? 'Сервис не ответил по номеру пропуска. Можно сверить его по машине.'
+          : 'Не удалось получить ответ. Проверьте пропуск в реестре Москвы.');
+        recovery.hidden = permitMode !== 'permit';
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (searchController === controller) {
+        searchController = null;
+        checking(false);
+      }
+    }
+  });
+  async function enableCheck() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    const controller = new AbortController();
+    configController = controller;
+    const timeout = setTimeout(()=>controller.abort(),4000);
+    let ready = false;
+    try {
+      const response = await fetch(permitForm.action,{...fetchSettings,signal:controller.signal});
+      ready = response.ok && (await response.json()).ready === true;
+    } catch {
+      // Static copies and servers without a key keep the direct registry option.
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (controller !== configController || !checkDialog.open) return;
+    permitForm.hidden = !ready;
+    one('#check-hint').hidden = ready;
+    checkDialog.classList.toggle('has-lookup',ready);
+    permitLead.textContent = ready ? 'Узнайте зону, статус и срок действия пропуска.' : manualLead;
+  }
+  checkDialog.addEventListener('close', () => {
+    configController?.abort();
+    configController = null;
+    resetResult();
+    setMatch();
+    clearPermitFields();
+  });
+  let openCheckTimer;
+  function cancelFocus() {
+    clearTimeout(openCheckTimer);
+    checkButton.classList.remove('inspecting');
+  }
+  document.addEventListener('keydown',event=>{ if (event.key==='Escape') cancelFocus(); });
+  document.addEventListener('pointerdown',event=>{ if (!checkButton.contains(event.target)) cancelFocus(); },{passive:true});
+  all('[data-check]').forEach(button => button.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const zoom = button===checkButton && !reduceMotion.matches && event.detail!==0;
+    const open = ()=>{
+      cancelFocus();
+      if (one('dialog[open]')) return;
+      checkDialog.classList.toggle('magnified',zoom);
+      showCheckMode(button.dataset.check === 'permit' ? 'permit' : 'plate');
+      openDialog(checkDialog);
+      enableCheck();
+    };
+    if (!zoom) return open();
+    if (checkButton.classList.contains('inspecting')) return;
+    playCue(checkButton,0,true);
+    checkButton.classList.add('inspecting');
+    openCheckTimer = setTimeout(open,350);
   }));
   // The local office sketch stays available offline. The interactive map is opt-in.
   const mapWrap = one('#office-map');
